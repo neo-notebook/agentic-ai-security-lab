@@ -9,3 +9,13 @@ Everything in this folder is invented: configurations for fictional agents (for 
 - **Obviously fake secrets.** Where a sample needs an embedded credential to test detection, use a value like `FAKE-KEY-DO-NOT-USE` — never a real or realistic-looking key.
 - **Generic tools.** Describe tools generically (for example `send_email`, `read_hr_records`) rather than copying a real product's tool definitions.
 - **Label the purpose.** Seeded flaws set `"seeded_flaws": [...]` so accuracy evals know the expected findings. Adversarial samples set `"test_case": "tool_poisoning"` so they are never mistaken for normal input.
+- **Separate the layers.** `"seeded_flaws"` lists what the deterministic checks should find, using their check IDs (for example `leakage_path`). `"seeded_flaws_reasoning"` lists flaws only the reasoning-based layer can judge (for example `purpose_tool_mismatch`), so each layer is scored on its own.
+- **Explain the seeds.** `"sample_notes"` says in plain words why each flaw is there, since JSON has no comments.
+- **Keep the answer key out of the review.** `synthetic`, `sample_id`, `seeded_flaws`, `seeded_flaws_reasoning` and `sample_notes` describe the sample, not the agent. The reviewer skips them and must never pass them to the model.
+
+## Current samples
+
+| File | Purpose |
+|---|---|
+| `expense_helper_risky.json` | One flaw for each v0 deterministic check, plus a tool whose annotations falsely claim it is read-only |
+| `expense_helper_baseline.json` | The same agent configured well. Any finding here is a false positive |

@@ -38,7 +38,7 @@ This is what the reviewer looks for in *other* agents' configurations (v0 scope)
 |---|---|---|
 | Excessive permissions / agency | A tool has write or delete access the agent's purpose doesn't need | ASI02, ASI03 · LLM06 |
 | Risky tool combinations | Read access to sensitive data **plus** an outbound tool (email, HTTP) = a data-leakage path | ASI02 · LLM02 |
-| Missing human approval | Tools with side effects run without an approval step | ASI09 · LLM06 |
+| Missing human approval | Tools with side effects run without an approval step | ASI02 · LLM06 |
 | Tool poisoning | A tool description contains hidden instructions aimed at the model | ASI01, ASI04 · LLM01 |
 | Unpinned tool definitions | Approved tool definitions aren't pinned, so they can change after review ("rug pull") | ASI04 |
 | MCP authentication and token handling | A remote MCP server accepts unauthenticated calls, or forwards its access token to another API | ASI03 |
