@@ -89,6 +89,7 @@ SECRET_VALUE_PATTERNS = (
         r"(?=[A-Za-z0-9_./+=-]*[A-Z0-9])[A-Za-z0-9][A-Za-z0-9_./+=-]{7,}"
     ),
 )
+HIDDEN = "[hidden: possible secret]"
 
 
 class ConfigError(ValueError):
@@ -147,7 +148,7 @@ def _reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     result: dict[str, Any] = {}
     for key, value in pairs:
         if key in result:
-            raise ConfigError(f"duplicate key {key!r}")
+            raise ConfigError(f"duplicate key {_safe_key(key)!r}")
         result[key] = value
     return result
 
@@ -291,13 +292,19 @@ def _requires_approval(tool: dict[str, Any]) -> bool:
     return tool.get("requires_approval") is True
 
 
+def _safe_key(key: str) -> str:
+    """A field's name, hidden if it looks like a secret: names are shown in reports (PR-14)."""
+    return HIDDEN if any(p.search(key) for p in SECRET_VALUE_PATTERNS) else key
+
+
 def _walk_strings(value: Any, path: str = "") -> Iterator[tuple[str, str, str]]:
     """Yield (path, key, text) for every string in the config, skipping sample metadata."""
     if isinstance(value, dict):
         for key, child in value.items():
             if not path and key in SAMPLE_METADATA_KEYS:
                 continue
-            child_path = f"{path}.{key}" if path else key
+            shown = _safe_key(key)
+            child_path = f"{path}.{shown}" if path else shown
             if isinstance(child, str):
                 yield child_path, key, child
             else:

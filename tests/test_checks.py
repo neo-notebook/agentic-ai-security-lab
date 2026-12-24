@@ -89,6 +89,13 @@ def test_secret_values_never_appear_in_findings(risky: dict[str, Any]) -> None:
             assert FAKE_SECRET not in text
 
 
+def test_secret_used_as_a_name_is_flagged_but_never_shown(baseline: dict[str, Any]) -> None:
+    baseline["tools"][0]["token AKIAABCDEFGHIJKLMNOP"] = "x"
+    findings = run_checks(baseline)
+    assert [f.field for f in findings] == ["tools[0].[hidden: possible secret]"]
+    assert "AKIAABCDEFGHIJKLMNOP" not in str(findings)
+
+
 def test_annotations_cannot_make_a_tool_read_only(risky: dict[str, Any]) -> None:
     # update_claim claims readOnlyHint=true but has write and delete permissions.
     assert _tool(risky, "update_claim")["annotations"]["readOnlyHint"] is True
@@ -203,6 +210,13 @@ def test_rejects_duplicate_keys(tmp_path: Path) -> None:
     # A duplicate key could show the reviewer one value and the real runtime another.
     with pytest.raises(ConfigError, match="duplicate key"):
         load_config(_write(tmp_path, '{"synthetic": true, "synthetic": false}'))
+
+
+def test_duplicate_key_error_does_not_show_a_secret(tmp_path: Path) -> None:
+    key = "AKIAABCDEFGHIJKLMNOP"
+    with pytest.raises(ConfigError, match="duplicate key") as error:
+        load_config(_write(tmp_path, f'{{"{key}": 1, "{key}": 2}}'))
+    assert key not in str(error.value)
 
 
 def test_rejects_malformed_permission(tmp_path: Path, baseline: dict[str, Any]) -> None:
