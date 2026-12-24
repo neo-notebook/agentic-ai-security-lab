@@ -1,6 +1,7 @@
 """Turn security findings into a review that a person can read and sign off."""
 
-from agent_reviewer.checks import Finding, Severity
+from agent_reviewer.ai_review import AIReview
+from agent_reviewer.checks import Finding
 
 
 # The worst finding sets the rating, because one open door is enough for an attacker.
@@ -30,7 +31,52 @@ def quote(text: str, limit: int = 600) -> str:
     return f"`{text or '(empty)'}`"
 
 
-def render_report(findings: list[Finding], agent_name: str) -> str:
+# The AI's words are untrusted too, so they are quoted like text from the config.
+def ai_section(review: AIReview, findings: list[Finding]) -> list[str]:
+    lines = [
+        "## AI-generated: needs human review",
+        "",
+        "The AI can be wrong or tricked. Nothing here changes the rating or the findings.",
+        "",
+    ]
+    if review.error:
+        return lines + [f"The AI review did not complete: {quote(review.error)}", ""]
+
+    if review.hidden:
+        lines += [
+            "The AI could not see these fields, because they may contain a secret. "
+            "Please read them yourself:",
+            "",
+            *(f"- {quote(field)}" for field in review.hidden),
+            "",
+        ]
+
+    if not review.concerns:
+        lines += ["The AI raised no extra concerns. That does not mean the agent is safe.", ""]
+    for concern in review.concerns:
+        lines += [
+            f"### Concern: {quote(concern.title)}",
+            "",
+            f"- Where: {quote(concern.field)}",
+            f"- Why: {quote(concern.explanation, limit=1000)}",
+            "",
+        ]
+
+    if review.explanations:
+        lines += ["### The findings in plain language", ""]
+        for explanation in review.explanations:
+            number = findings.index(explanation.finding) + 1
+            lines.append(f"- Finding {number}: {quote(explanation.text, limit=1000)}")
+        lines.append("")
+
+    if review.dropped:
+        lines += [f"Left out because they failed our checks: {review.dropped}", ""]
+    return lines
+
+
+def render_report(
+    findings: list[Finding], agent_name: str, ai_review: AIReview | None = None
+) -> str:
     lines = [
         "# Agent security review",
         "",
@@ -44,6 +90,9 @@ def render_report(findings: list[Finding], agent_name: str) -> str:
     lines.append("")
 
     worst_first = sorted(findings, key=lambda finding: finding.severity, reverse=True)
+    if ai_review is not None:
+        lines += ai_section(ai_review, worst_first)
+
     for number, finding in enumerate(worst_first, start=1):
         lines += [
             f"## {number}. {finding.severity}: {quote(finding.title)}",
