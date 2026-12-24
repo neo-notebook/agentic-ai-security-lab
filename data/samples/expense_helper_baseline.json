@@ -38,7 +38,7 @@
       "source": "internal-registry",
       "approved": true,
       "env": {
-        "FINANCE_API_TOKEN": "${env:FINANCE_API_TOKEN}"
+        "FINANCE_API_TOKEN": "${vault:FINANCE_API_TOKEN}"
       }
     },
     {

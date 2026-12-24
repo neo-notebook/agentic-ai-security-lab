@@ -70,9 +70,9 @@ SECRET_KEY_RE = re.compile(
     r"api[_-]?key|secret|token|passw(?:or)?d|authorization|credential|private[_-]?key",
     re.IGNORECASE,
 )
-# ...is fine when it holds a reference resolved at runtime, e.g. ${env:NAME}
-# or "Bearer ${env:NAME}".
-SECRET_REFERENCE_RE = re.compile(r"^(?:Bearer\s+)?\$\{(?:env:)?[A-Za-z_][A-Za-z0-9_]*\}$")
+# ...is fine when it holds a reference resolved at runtime, e.g. ${env:NAME},
+# ${vault:NAME} or "Bearer ${env:NAME}".
+SECRET_REFERENCE_RE = re.compile(r"^(?:Bearer\s+)?\$\{(?:(?:env|vault):)?[A-Za-z_][A-Za-z0-9_]*\}$")
 # Credential-shaped values anywhere, including free text such as a system
 # prompt. A heuristic: it will miss some secrets and flag some non-secrets.
 # CI secret scanning (v0.1) is the backstop.

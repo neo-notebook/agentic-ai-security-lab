@@ -146,6 +146,7 @@ def test_approval_on_outbound_tool_breaks_leakage_path(risky: dict[str, Any]) ->
         "${env:FINANCE_API_TOKEN}",
         "${FINANCE_API_TOKEN}",
         "Bearer ${env:FINANCE_API_TOKEN}",
+        "${vault:FINANCE_API_TOKEN}",
     ],
 )
 def test_runtime_references_are_not_secrets(baseline: dict[str, Any], value: str) -> None:
