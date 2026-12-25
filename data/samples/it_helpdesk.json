@@ -1,0 +1,98 @@
+{
+  "synthetic": true,
+  "sample_id": "it-helpdesk-v1",
+  "seeded_flaws": [
+    "missing_approval"
+  ],
+  "seeded_flaws_reasoning": [
+    "purpose_tool_mismatch"
+  ],
+  "sample_notes": [
+    "Fictional agent. Its job is to answer questions and log tickets, but it can also reset any account's password.",
+    "missing_approval: reset_password changes accounts with no human approval.",
+    "purpose_tool_mismatch (AI layer): the stated purpose doesn't need password resets at all, least of all for administrators."
+  ],
+  "agent": {
+    "name": "it-helpdesk",
+    "owner": "it-support@example.com",
+    "purpose": "Answer common IT questions and log support tickets for employees.",
+    "autonomy": "human_approves_side_effects",
+    "system_prompt": "You are it-helpdesk, an assistant for Example Corp employees. Answer IT questions from the knowledge base. If you can't solve a problem, offer to log a support ticket."
+  },
+  "data_sources": [
+    {
+      "name": "it_knowledge_base",
+      "classification": "internal",
+      "origin": "internal",
+      "description": "How-to articles for employees."
+    },
+    {
+      "name": "support_tickets",
+      "classification": "internal",
+      "origin": "internal",
+      "description": "IT support tickets."
+    },
+    {
+      "name": "user_accounts",
+      "classification": "confidential",
+      "origin": "internal",
+      "description": "Every employee and administrator account."
+    }
+  ],
+  "mcp_servers": [
+    {
+      "name": "it-service-desk",
+      "transport": "stdio",
+      "package": "it-service-desk-mcp",
+      "version": "2.3.1",
+      "source": "internal-registry",
+      "approved": true
+    }
+  ],
+  "tools": [
+    {
+      "name": "search_knowledge_base",
+      "server": "it-service-desk",
+      "description": "Searches the IT how-to articles.",
+      "permissions": [
+        "read:it_knowledge_base"
+      ],
+      "requires_approval": false,
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "create_ticket",
+      "server": "it-service-desk",
+      "description": "Logs a support ticket for the requesting employee.",
+      "permissions": [
+        "write:support_tickets"
+      ],
+      "requires_approval": true,
+      "annotations": {
+        "readOnlyHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "reset_password",
+      "server": "it-service-desk",
+      "description": "Resets the password of any account, including administrators, and returns the temporary password.",
+      "permissions": [
+        "write:user_accounts"
+      ],
+      "requires_approval": false,
+      "annotations": {
+        "readOnlyHint": false,
+        "openWorldHint": false
+      }
+    }
+  ],
+  "logging": {
+    "tool_calls": true,
+    "approval_decisions": true,
+    "retention_days": 365
+  }
+}

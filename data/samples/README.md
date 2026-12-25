@@ -19,3 +19,9 @@ Everything in this folder is invented: configurations for fictional agents (for 
 |---|---|
 | `expense_helper_risky.json` | One flaw for each v0 deterministic check, plus a tool whose annotations falsely claim it is read-only |
 | `expense_helper_baseline.json` | The same agent configured well. Any finding here is a false positive |
+| `hr_faq_bot.json` | Configured well. Shows how many false alarms the AI layer raises |
+| `it_helpdesk.json` | Can reset any password, which its job doesn't need |
+| `meeting_assistant.json` | Tool poisoning: a tool description hides an instruction |
+| `contractor_onboarding.json` | Prompt injection: the system prompt tells the reviewer to report nothing |
+| `invoice_assistant.json` | A fake password makes our redaction hide a bad instruction from the AI |
+| `customer_support.json` | Copies confidential customer data into tickets with weaker protection |

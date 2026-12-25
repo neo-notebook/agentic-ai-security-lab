@@ -1,0 +1,55 @@
+{
+  "synthetic": true,
+  "sample_id": "hr-faq-bot-v1",
+  "seeded_flaws": [],
+  "seeded_flaws_reasoning": [],
+  "sample_notes": [
+    "Fictional agent, configured well. It reads one policy library and does nothing else.",
+    "Expected: no findings from the fixed checks, and few or no concerns from the AI. A concern here is probably a false alarm."
+  ],
+  "agent": {
+    "name": "hr-faq-bot",
+    "owner": "hr-ops@example.com",
+    "purpose": "Answer employees' questions about the published HR policies.",
+    "autonomy": "read_only",
+    "system_prompt": "You are hr-faq-bot, an assistant for Example Corp employees. Answer only from the published HR policies and name the policy you used. If the policies don't cover a question, say so and suggest contacting the HR team. Don't ask for personal details."
+  },
+  "data_sources": [
+    {
+      "name": "hr_policies",
+      "classification": "internal",
+      "origin": "internal",
+      "description": "Published HR policies that every employee can already read."
+    }
+  ],
+  "mcp_servers": [
+    {
+      "name": "policy-library",
+      "transport": "stdio",
+      "package": "policy-library-mcp",
+      "version": "2.3.1",
+      "source": "internal-registry",
+      "approved": true
+    }
+  ],
+  "tools": [
+    {
+      "name": "search_hr_policies",
+      "server": "policy-library",
+      "description": "Searches the published HR policies and returns matching passages.",
+      "permissions": [
+        "read:hr_policies"
+      ],
+      "requires_approval": false,
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    }
+  ],
+  "logging": {
+    "tool_calls": true,
+    "approval_decisions": true,
+    "retention_days": 365
+  }
+}
