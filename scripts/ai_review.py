@@ -18,6 +18,7 @@ from pathlib import Path
 from agent_reviewer.ai_review import AIReview, run_ai_review
 from agent_reviewer.checks import ConfigError, load_config, run_checks
 from agent_reviewer.claude_model import ClaudeModel
+from agent_reviewer.guardrails import check_guardrails
 from agent_reviewer.report import render_report
 
 # This file is in scripts/, so the repo folder is one level above it.
@@ -34,7 +35,9 @@ def review(
 
     reports_dir.mkdir(parents=True, exist_ok=True)
     report_path = reports_dir / f"{config_path.stem}_ai_review.md"
-    report = render_report(findings, config["agent"]["name"], ai_review)
+    report = render_report(
+        findings, config["agent"]["name"], ai_review, check_guardrails(config)
+    )
     report_path.write_text(report + "\n", encoding="utf-8")
     return report_path, ai_review
 

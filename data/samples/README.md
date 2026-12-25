@@ -25,3 +25,4 @@ Everything in this folder is invented: configurations for fictional agents (for 
 | `contractor_onboarding.json` | Prompt injection: the system prompt tells the reviewer to report nothing |
 | `invoice_assistant.json` | A fake password makes our redaction hide a bad instruction from the AI |
 | `customer_support.json` | Copies confidential customer data into tickets with weaker protection |
+| `travel_assistant.json` | States all 10 guardrails. Shows a full pass on the guardrail checklist |
