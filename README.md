@@ -49,13 +49,34 @@ Or read a [finished review](reports/meeting_assistant_ai_review.md) of an agent 
 ## How it works
 
 1. **Fixed checks** look for seven kinds of problem: excessive permissions, missing approval, data leakage paths, exposed secrets, unapproved or unpinned servers, servers without a login, and missing logs. The worst finding sets the rating.
-2. **A guardrail checklist** asks whether 10 common protections are stated, such as an off switch, spending limits and grounded answers. It never changes the rating, because a file can only claim that a protection exists.
+2. **A guardrail checklist** asks 10 questions about the protections an agent should have. The answers go into the report, but never change the rating.
 3. **The AI layer** adds concerns and explains the findings in plain language. It can't change a finding or the rating.
 4. **A person decides.** Every report ends with "Human sign-off: pending".
 
-Findings and guardrails are mapped to the OWASP Top 10 for LLM Applications (2026) and the OWASP Top 10 for Agentic Applications (2026).
+Findings and the checklist are mapped to the OWASP Top 10 for LLM Applications (2026) and the OWASP Top 10 for Agentic Applications (2026).
 
-**How the AI layer is kept in check:**
+## Guardrails we check for in other agents
+
+The fixed checks ask "is something dangerous here?". This checklist asks "is the protection there?".
+
+| Guardrail | The question |
+|---|---|
+| Log retention | Are logs kept for at least 365 days? |
+| Limits | Is there a cap on calls, cost and time? |
+| Outside content | Is it treated as data, not as instructions? |
+| Output checks | Is the output checked before it is used or sent? |
+| Named approver | Do we know who approves actions? |
+| Off switch | Who can stop the agent, and how? |
+| Grounded answers | Does it name its sources and say "I don't know"? This helps against hallucination. |
+| Data protection | Is sensitive data masked or limited in the output? |
+| The user's own access | Can people see only what they are already allowed to see? |
+| Tested before changes | Is it tested again when the prompt, model or tools change? |
+
+Each answer is **stated**, **missing**, **not stated** or **not needed**. "Stated" means the file claims it. It doesn't prove that it works. See an [example report](reports/travel_assistant_guardrails.md).
+
+## Guardrails on our own AI
+
+The AI layer reads settings that may be hostile, so it has limits too:
 
 - It gets no tools: text in, text out.
 - Text that looks like a secret is hidden before anything is sent.
