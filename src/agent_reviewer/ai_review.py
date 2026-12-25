@@ -3,15 +3,15 @@
 The rating comes only from the fixed checks, so a mistaken or tricked AI can't
 change it. This layer returns its own separate result and never edits a finding.
 
-Guardrails (OWASP Top 10 for LLM Applications 2025 / README control):
+Guardrails (OWASP Top 10 for LLM Applications 2026 / README control):
 - The config is sent as data, never as instructions (LLM01 / PR-08).
 - Secrets are hidden before anything is sent (LLM02 / PR-14).
 - Only the parts that describe the agent are sent, so a sample's answer key
   can't reach the model.
-- The answer is untrusted: anything in the wrong format is rejected (LLM05 / PR-13).
-- The model gets no tools: text in, text out (LLM06 / PR-04).
-- Every concern must name a real field in the config, or it is dropped (LLM09 / PR-11).
-- One call per review, with limits on what goes in and what comes out (LLM10 / PR-22).
+- The answer is untrusted: anything in the wrong format is rejected (LLM10 / PR-13).
+- The model gets no tools: text in, text out (LLM03 / PR-04).
+- Every concern must name a real field in the config, or it is dropped (LLM07 / PR-11).
+- One call per review, with limits on what goes in and what comes out (LLM06 / PR-22).
 
 These reduce the risk of prompt injection. They can't remove it, which is why
 a person reviews everything this layer says.

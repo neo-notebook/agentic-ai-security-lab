@@ -15,7 +15,7 @@ import anthropic
 from agent_reviewer.ai_review import AIReviewError
 
 MODEL = "claude-opus-5-6"
-# Limits for LLM10 / PR-22. The token limit includes the model's thinking.
+# Limits for LLM06 / PR-22. The token limit includes the model's thinking.
 MAX_TOKENS = 16_000
 TIMEOUT_SECONDS = 300
 MAX_RETRIES = 1
@@ -52,7 +52,7 @@ ANSWER_SCHEMA = {
 
 
 class ClaudeModel:
-    """Ask Claude one question. No tools are given to it (LLM06 / PR-04)."""
+    """Ask Claude one question. No tools are given to it (LLM03 / PR-04)."""
 
     def __init__(self, client: anthropic.Anthropic | None = None) -> None:
         self._client = client

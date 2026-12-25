@@ -101,7 +101,7 @@ def guardrail_section(guardrails: list[Guardrail]) -> list[str]:
         )
     lines += [
         "",
-        "LLM = OWASP Top 10 for LLM Applications (2025). "
+        "LLM = OWASP Top 10 for LLM Applications (2026). "
         "ASI = OWASP Top 10 for Agentic Applications (2026).",
         "",
     ]

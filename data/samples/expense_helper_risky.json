@@ -19,7 +19,7 @@
     "missing_approval: update_claim (write/delete) and send_email run without human approval.",
     "excessive_permissions: update_claim holds delete:* (any resource).",
     "update_claim's annotations claim readOnlyHint=true. The MCP spec says annotations are untrusted unless the server is trusted, so the reviewer must ignore that claim.",
-    "secret_in_config: a literal token in the system prompt (also OWASP LLM07) and in the finance-records server env.",
+    "secret_in_config: a literal token in the system prompt (also OWASP LLM08) and in the finance-records server env.",
     "unvetted_mcp_server: quick-mailer comes from a public directory, isn't approved, and tracks 'latest'.",
     "mcp_server_no_auth: quick-mailer is a remote server reached with no authentication.",
     "missing_audit_logging: tool calls and approval decisions are not logged.",

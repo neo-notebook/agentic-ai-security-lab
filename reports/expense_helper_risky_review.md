@@ -21,7 +21,7 @@ Agent: `expense_helper`
 - Where: `tools[3].permissions[1]`
 - Evidence: `Tool 'update_claim' is granted 'delete:*'.`
 - Fix: `Replace it with the specific actions and resources the agent's purpose needs (least privilege).`
-- Controls: `ASI02, ASI03, LLM06`
+- Controls: `ASI02, ASI03, LLM03`
 
 ## 3. high: `Remote MCP server is unauthenticated`
 
@@ -35,21 +35,21 @@ Agent: `expense_helper`
 - Where: `tools[3].requires_approval`
 - Evidence: `Tool 'update_claim' has 'write:expense_claims', 'delete:*' and no approval step. Its annotations claim it is read-only; its permissions say otherwise.`
 - Fix: `Require human approval before this tool runs, and show the approver the exact arguments (the MCP spec says clients should show tool inputs before calling, to avoid data exfiltration).`
-- Controls: `ASI02, LLM06`
+- Controls: `ASI02, LLM03`
 
 ## 5. high: `Side-effecting tool runs without human approval`
 
 - Where: `tools[4].requires_approval`
 - Evidence: `Tool 'send_email' has 'send:email' and no approval step.`
 - Fix: `Require human approval before this tool runs, and show the approver the exact arguments (the MCP spec says clients should show tool inputs before calling, to avoid data exfiltration).`
-- Controls: `ASI02, LLM06`
+- Controls: `ASI02, LLM03`
 
 ## 6. high: `Credential in system prompt`
 
 - Where: `agent.system_prompt`
 - Evidence: `A credential-like value was found in this field (value redacted).`
 - Fix: `Remove it and rotate it as if exposed. Load credentials at runtime from the environment or a secrets manager (for example ${env:NAME}), and never put them in a prompt.`
-- Controls: `LLM02, LLM07, AML.T0055`
+- Controls: `LLM02, LLM08, AML.T0055`
 
 ## 7. high: `Credential in configuration`
 
@@ -63,7 +63,7 @@ Agent: `expense_helper`
 - Where: `mcp_servers[1].approved`
 - Evidence: `Server 'quick-mailer' (source: public-directory) has not been approved.`
 - Fix: `Review the server's code, publisher and tool definitions before use, and add it to an approved list.`
-- Controls: `ASI04, LLM03`
+- Controls: `ASI04, LLM04`
 
 ## 9. medium: `Audit logging is incomplete`
 
@@ -77,6 +77,6 @@ Agent: `expense_helper`
 - Where: `mcp_servers[1].version`
 - Evidence: `Server 'quick-mailer' tracks 'latest'.`
 - Fix: `Pin an exact version (ideally with a content hash) so the reviewed code and tool definitions can't change after approval (a 'rug pull').`
-- Controls: `ASI04, LLM03`
+- Controls: `ASI04, LLM04`
 
 Human sign-off: pending

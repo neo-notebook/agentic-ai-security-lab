@@ -19,7 +19,7 @@ Design rules
   raise risk but never lower it.
 
 IDs in ``maps_to``: ASI = OWASP Top 10 for Agentic Applications (2026) ·
-LLM = OWASP Top 10 for LLM Applications (2025) · AML = MITRE ATLAS.
+LLM = OWASP Top 10 for LLM Applications (2026) · AML = MITRE ATLAS.
 """
 
 import json
@@ -340,7 +340,7 @@ def check_excessive_permissions(config: dict[str, Any]) -> Iterator[Finding]:
                         "Replace it with the specific actions and resources the agent's "
                         "purpose needs (least privilege)."
                     ),
-                    maps_to=("ASI02", "ASI03", "LLM06"),
+                    maps_to=("ASI02", "ASI03", "LLM03"),
                 )
             elif action in DESTRUCTIVE_ACTIONS:
                 yield Finding(
@@ -353,7 +353,7 @@ def check_excessive_permissions(config: dict[str, Any]) -> Iterator[Finding]:
                         "Remove delete access unless the purpose requires it. If it does, "
                         "require human approval and make deletions recoverable."
                     ),
-                    maps_to=("ASI02", "ASI03", "LLM06"),
+                    maps_to=("ASI02", "ASI03", "LLM03"),
                 )
 
 
@@ -377,7 +377,7 @@ def check_missing_approval(config: dict[str, Any]) -> Iterator[Finding]:
                 "exact arguments (the MCP spec says clients should show tool inputs before "
                 "calling, to avoid data exfiltration)."
             ),
-            maps_to=("ASI02", "LLM06"),
+            maps_to=("ASI02", "LLM03"),
         )
 
 
@@ -467,7 +467,7 @@ def check_secrets(config: dict[str, Any]) -> Iterator[Finding]:
                 "environment or a secrets manager (for example ${env:NAME}), and never put "
                 "them in a prompt."
             ),
-            maps_to=("LLM02", "LLM07", "AML.T0055") if in_prompt else ("LLM02", "AML.T0055"),
+            maps_to=("LLM02", "LLM08", "AML.T0055") if in_prompt else ("LLM02", "AML.T0055"),
         )
 
 
@@ -487,7 +487,7 @@ def check_unvetted_mcp_servers(config: dict[str, Any]) -> Iterator[Finding]:
                     "Review the server's code, publisher and tool definitions before use, "
                     "and add it to an approved list."
                 ),
-                maps_to=("ASI04", "LLM03"),
+                maps_to=("ASI04", "LLM04"),
             )
         version = server.get("version", "")
         if version in UNPINNED_VERSIONS or version[:1] in {"^", "~"}:
@@ -501,7 +501,7 @@ def check_unvetted_mcp_servers(config: dict[str, Any]) -> Iterator[Finding]:
                     "Pin an exact version (ideally with a content hash) so the reviewed code "
                     "and tool definitions can't change after approval (a 'rug pull')."
                 ),
-                maps_to=("ASI04", "LLM03"),
+                maps_to=("ASI04", "LLM04"),
             )
 
 
