@@ -93,12 +93,13 @@ These lower the risk of the AI being tricked. They can't remove it, which is why
 |---|---|
 | Seven fixed checks | More samples and harder attacks |
 | Guardrail checklist | Less noisy AI concerns |
-| AI review with Claude | Threat model of the reviewer itself |
+| AI review with Claude | Named, logged sign-off |
 | Markdown and CSV reports | Reading real formats, such as `.md` instruction files |
-| Nine made-up sample agents | Named, logged sign-off |
-| Tests and a package scan on every pull request | NIST AI RMF mapping |
+| Nine made-up sample agents | NIST AI RMF mapping |
+| Tests and a package scan on every pull request | |
+| [Threat model](docs/threat-model.md) of the reviewer itself | |
 
-The [control set](docs/controls.md) lists 42 controls for the reviewer, with an honest status for each. Eight are built, 13 are partly built and 21 are planned.
+The [control set](docs/controls.md) lists 42 controls for the reviewer, with an honest status for each. Nine are built, 13 are partly built and 20 are planned.
 
 ## Limits
 
@@ -115,4 +116,4 @@ I built it with AI-assisted coding (Claude). The design decisions and final appr
 
 ## More
 
-[Results](docs/results.md) · [Control set](docs/controls.md) · [Sample agents](data/samples/README.md) · [Security policy](SECURITY.md) · [MIT license](LICENSE)
+[Results](docs/results.md) · [Threat model](docs/threat-model.md) · [Control set](docs/controls.md) · [Sample agents](data/samples/README.md) · [Security policy](SECURITY.md) · [MIT license](LICENSE)

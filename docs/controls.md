@@ -32,7 +32,7 @@ Each control shows:
 | ID | Control | How it applies to the reviewer | Talk | Mitigates | AI RMF | Status |
 |---|---|---|---|---|---|---|
 | ID-01 | AI bill of materials (AIBOM) | Inventory of model and pinned version, provider, prompts, MCP servers and dependencies | + | ASI04 · LLM04 | MP | Planned |
-| ID-02 | Threat model of the agent loop | Assets and actions of the reviewer, modelled with CSA MAESTRO layers and mapped to the ASI risks | Step 2 | ASI01–ASI10 | MP | Planned |
+| ID-02 | Threat model of the agent loop | Assets and actions of the reviewer, modelled with CSA MAESTRO layers and mapped to the ASI risks | Step 2 | ASI01–ASI10 | MP | **Built**: see the [threat model](threat-model.md) |
 | ID-03 | Risk assessment and HITL tiers | Autonomy × impact × likelihood scoring; the score sets how much human review a verdict needs | Step 3 | ASI09 · LLM03 | MP, MS | Planned |
 | ID-04 | Model-provider data boundary | Documents exactly what leaves to the model provider (synthetic configs only), the provider's retention settings, and a short provider risk review | + | LLM02 · ASI04 · 600-1 Data privacy | GV, MP | **Partly**: described in `claude_model.py`; no provider risk review yet |
 
