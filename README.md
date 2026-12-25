@@ -239,4 +239,4 @@ See [`SECURITY.md`](SECURITY.md).
 
 ## License
 
-To be added.
+[MIT](LICENSE)
