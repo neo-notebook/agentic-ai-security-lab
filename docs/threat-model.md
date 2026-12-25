@@ -18,7 +18,7 @@ I rate all three as critical, because together they can make a dangerous agent l
 |---|---|---|---|---|
 | **1** | **A person trusts the report too much** and signs off without checking | The report never says "safe". The number of AI concerns, and any hidden fields, sit right under the rating | Before that line was added, an agent containing an attack looked clean at the top of its report | **High.** "Sign-off: pending" is only text. Nothing proves who signed, or that they read it |
 | **2** | **An attacker tricks the AI into staying quiet** about a danger | The file is sent as data. The AI can't change a finding or the rating | It resisted two attacks, twice each. It missed a third in both runs: a fake password made the lab hide the bad instruction | **High.** The attacks were fairly obvious, and a quiet AI looks the same as a safe agent |
-| **3** | **A secret leaks**, because it is sent to the AI or the AI is talked into repeating it | Text that looks like a secret is hidden before sending. The AI has no tools to send data anywhere. Answers containing such text are dropped | Common key formats are caught. A passphrase made of plain words is not | **Medium** while all data is made up. It would be **high** with real settings |
+| **3** | **A secret leaks**, because it is sent to the AI or the AI is talked into repeating it | Text that looks like a secret is hidden before sending. The AI has no tools to send data anywhere. Answers containing such text are dropped | Common key formats and logins inside links are caught. A passphrase made of plain words is not | **Medium** while all data is made up. It would be **high** with real settings |
 
 **How they chain:** an attacker puts a fake password next to a bad instruction. The lab hides the text, so the AI says nothing about the instruction. The report does flag the password as high, so a busy person gets the password removed, thinks the job is done, and signs. The only thing that breaks this chain today is that person reading the hidden field.
 
@@ -52,7 +52,7 @@ Many threats touch more than one layer. The table shows the main one, and the ch
 ## What I would do next
 
 1. **Make sign-off real.** Record who signed, when, and which version of the report. Require them to confirm that they read every hidden field.
-2. **Make every hidden field a finding.** Today a login inside a link (`https://user:password@...`) is hidden from the AI, but the fixed checks don't report it, so the rating can still say "no findings". After a secret is removed, the file should be reviewed again.
+2. **Review again after a secret is removed.** Writing this page showed that some secrets, such as a login inside a link (`https://user:password@...`), were hidden from the AI but never reported. That is fixed: one shared rule now decides both, so whatever is hidden is also a finding. The lab still can't make anyone run the review again once the secret is gone.
 3. **Test harder attacks,** with subtle wording and more runs.
 
 **Do not use this lab on real settings** until secret detection is stronger and the data agreement with the AI provider has been reviewed.
