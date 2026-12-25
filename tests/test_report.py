@@ -2,6 +2,9 @@
 
 from pathlib import Path
 
+import pytest
+
+from agent_reviewer.ai_review import AIReview, Concern
 from agent_reviewer.checks import Finding, Severity, load_config, run_checks
 from agent_reviewer.report import count_by_severity, overall_rating, quote, render_report
 
@@ -45,3 +48,47 @@ def test_long_text_is_shortened():
 def test_secret_value_is_not_in_the_report():
     secret = RISKY["mcp_servers"][0]["env"]["FINANCE_API_TOKEN"]
     assert secret not in render_report(run_checks(RISKY), "expense_helper")
+
+
+CONCERN = Concern("Title", "tools[0]", "Why")
+
+
+@pytest.mark.parametrize(
+    ("review", "expected"),
+    [
+        (
+            AIReview(concerns=(CONCERN,) * 7),
+            "The AI raised 7 concerns. Read them before signing off.",
+        ),
+        (AIReview(concerns=(CONCERN,)), "The AI raised 1 concern. Read it before signing off."),
+        (AIReview(), "The AI raised no concerns. That does not mean the agent is safe."),
+        (
+            AIReview(hidden=("agent.system_prompt",)),
+            "The AI raised no concerns. That does not mean the agent is safe. "
+            "It could not see 1 field. Read that field yourself.",
+        ),
+        (
+            AIReview(concerns=(CONCERN,) * 2, hidden=("a", "b"), dropped=2),
+            "The AI raised 2 concerns. Read them before signing off. "
+            "It could not see 2 fields. Read those fields yourself. "
+            "2 of its answers were left out because they failed our checks.",
+        ),
+        (
+            AIReview(concerns=(CONCERN,), dropped=1),
+            "The AI raised 1 concern. Read it before signing off. "
+            "1 of its answers was left out because it failed our checks.",
+        ),
+        (
+            AIReview(error="It broke."),
+            "The AI review did not complete, so only the automated checks were done.",
+        ),
+    ],
+)
+def test_ai_line_sits_right_under_the_rating(review, expected):
+    lines = render_report([], "agent", review).splitlines()
+    rating = lines.index("**Overall rating: no findings from the automated checks**")
+    assert lines[rating + 2] == f"**{expected}**"
+
+
+def test_no_ai_line_when_the_ai_was_not_used():
+    assert "The AI" not in render_report(run_checks(RISKY), "expense_helper")

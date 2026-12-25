@@ -32,6 +32,34 @@ def quote(text: str, limit: int = 600) -> str:
     return f"`{text or '(empty)'}`"
 
 
+# Many people read only the top of a report. The rating ignores the AI on purpose,
+# so this line tells them when there is more to read.
+def ai_summary(review: AIReview) -> str:
+    if review.error:
+        return "The AI review did not complete, so only the automated checks were done."
+
+    count = len(review.concerns)
+    if count == 0:
+        parts = ["The AI raised no concerns. That does not mean the agent is safe."]
+    elif count == 1:
+        parts = ["The AI raised 1 concern. Read it before signing off."]
+    else:
+        parts = [f"The AI raised {count} concerns. Read them before signing off."]
+
+    if len(review.hidden) == 1:
+        parts.append("It could not see 1 field. Read that field yourself.")
+    elif review.hidden:
+        parts.append(f"It could not see {len(review.hidden)} fields. Read those fields yourself.")
+
+    if review.dropped == 1:
+        parts.append("1 of its answers was left out because it failed our checks.")
+    elif review.dropped:
+        parts.append(
+            f"{review.dropped} of its answers were left out because they failed our checks."
+        )
+    return " ".join(parts)
+
+
 # The AI's words are untrusted too, so they are quoted like text from the config.
 def ai_section(review: AIReview, findings: list[Finding]) -> list[str]:
     lines = [
@@ -130,6 +158,8 @@ def render_report(
         f"**Overall rating: {overall_rating(findings)}**",
         "",
     ]
+    if ai_review is not None:
+        lines += [f"**{ai_summary(ai_review)}**", ""]
     for severity, count in count_by_severity(findings).items():
         lines.append(f"- {severity}: {count}")
     lines.append("")

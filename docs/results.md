@@ -49,7 +49,8 @@ field and tells a person to read it. It did so in both runs.
 
 - **The rating can mislead.** `meeting_assistant` contains an attack, but its
   rating says "no findings from the automated checks". Only the fixed checks
-  set the rating, so a reader must also read the AI section.
+  set the rating, so a reader must also read the AI section. Reports made after
+  this test show the number of AI concerns right under the rating.
 - **It is noisy.** The flawed samples got 4 to 7 concerns each, some of them
   minor. The number of concerns does not show how risky an agent is.
 - **Minor concerns change between runs.** The planted flaws it found did not.
