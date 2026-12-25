@@ -1,6 +1,7 @@
 """Tests for the guardrail checklist. No model is called."""
 
 import copy
+import runpy
 from pathlib import Path
 
 import pytest
@@ -122,3 +123,13 @@ def test_guardrails_must_be_an_object():
     config["guardrails"] = "all fine"
     with pytest.raises(ConfigError):
         check_guardrails(config)
+
+
+def test_script_saves_the_report(tmp_path):
+    script = runpy.run_path(str(SAMPLES.parent.parent / "scripts" / "guardrail_check.py"))
+    path, _ = script["check"](SAMPLES / "travel_assistant.json", tmp_path / "reports")
+    assert path.name == "travel_assistant_guardrails.md"
+    report = path.read_text(encoding="utf-8")
+    assert "Agent: `travel-assistant`" in report
+    assert "**10 stated, 0 missing, 0 not stated, 0 not needed**" in report
+    assert report.splitlines()[-1] == "Human sign-off: pending"

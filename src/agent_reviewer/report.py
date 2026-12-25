@@ -108,6 +108,14 @@ def guardrail_section(guardrails: list[Guardrail]) -> list[str]:
     return lines
 
 
+def render_guardrail_report(guardrails: list[Guardrail], agent_name: str) -> str:
+    """The checklist on its own, for when no full review was run."""
+    lines = ["# Guardrail check", "", f"Agent: {quote(agent_name)}", ""]
+    lines += guardrail_section(guardrails)
+    lines.append("Human sign-off: pending")
+    return "\n".join(lines)
+
+
 def render_report(
     findings: list[Finding],
     agent_name: str,
