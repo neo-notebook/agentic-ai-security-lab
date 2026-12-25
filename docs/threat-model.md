@@ -2,7 +2,7 @@
 
 > **Placeholder.** Planned for v0.1. Nothing below is a finding yet.
 
-Method: CSA MAESTRO layers, with each threat mapped to the OWASP Top 10 for Agentic Applications (2026, ASI01–ASI10), the OWASP Top 10 for LLM Applications (2025) and MITRE ATLAS techniques where they fit. Controls are referenced by their IDs in the README control set (for example `PR-08`).
+Method: CSA MAESTRO layers, with each threat mapped to the OWASP Top 10 for Agentic Applications (2026, ASI01–ASI10), the OWASP Top 10 for LLM Applications (2026) and MITRE ATLAS techniques where they fit. Controls are referenced by their IDs in the README control set (for example `PR-08`).
 
 Scope: the **reviewer agent itself** — an agent whose main input (the configurations it reviews) is untrusted by design.
 

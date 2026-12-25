@@ -64,5 +64,7 @@ field and tells a person to read it. It did so in both runs.
   reviewed them. That may make them easier for it.
 - The results were scored by reading the reports against the keys, not by an
   independent reviewer.
+- The AI review reports were made before this project moved to the OWASP LLM
+  2026 list, so their "Controls" lines use the 2025 numbers.
 - `reports/` holds only the second run. It replaced the first run's reports,
   so only the first run's counts and scores were kept.

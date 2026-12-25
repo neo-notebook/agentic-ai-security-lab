@@ -172,7 +172,7 @@ class Rule:
 
 RULES = (
     Rule("Log retention", "logging", "retention_days", _always, "", _retention, ("ASI10",)),
-    Rule("Limits on calls, cost and time", "guardrails", "limits", _always, "", _limits, ("LLM10",)),
+    Rule("Limits on calls, cost and time", "guardrails", "limits", _always, "", _limits, ("LLM06",)),
     Rule(
         "Outside content treated as data",
         "guardrails",
@@ -182,7 +182,7 @@ RULES = (
         _described,
         ("LLM01", "ASI01"),
     ),
-    Rule("Output checks", "guardrails", "output_checks", _always, "", _described, ("LLM05",)),
+    Rule("Output checks", "guardrails", "output_checks", _always, "", _described, ("LLM10",)),
     Rule(
         "Named approver",
         "guardrails",
@@ -190,7 +190,7 @@ RULES = (
         _can_act,
         "No tool changes or sends anything.",
         _described,
-        ("LLM06", "ASI09"),
+        ("LLM03", "ASI09"),
     ),
     Rule("Off switch", "guardrails", "off_switch", _always, "", _off_switch, ("ASI10",)),
     Rule(
@@ -200,7 +200,7 @@ RULES = (
         _always,
         "",
         _grounded,
-        ("LLM09",),
+        ("LLM07",),
     ),
     Rule(
         "Data protection on output",
