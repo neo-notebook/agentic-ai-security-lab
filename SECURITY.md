@@ -9,7 +9,7 @@ This is a research and learning lab, not production software. It intentionally t
 - **Synthetic data only.** No employer, customer or real personal data in code, tests, issues or commits.
 - **No secrets in the repo.** API keys and credentials come from environment variables or a secrets manager. `.env` files are git-ignored; commit only `.env.example` with placeholder names, never values.
 - **Least privilege by default.** New tools start read-only. Any tool with side effects must sit behind the human approval gate.
-- **Dependencies are scanned in CI** (planned for v0.1).
+- **Dependencies are scanned in CI** on every pull request.
 
 ## Reporting a vulnerability
 

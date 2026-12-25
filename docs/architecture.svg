@@ -12,8 +12,9 @@
 <text x="340" y="355.5" font-size="18" fill="#1e1e1e" text-anchor="middle">load_config</text>
 <text x="340" y="378" font-size="18" fill="#1e1e1e" text-anchor="middle">rejects bad files</text>
 <rect x="490" y="310" width="180" height="100" rx="12" fill="#d0bfff" stroke="#8b5cf6" stroke-width="2" opacity="1.0"/>
-<text x="580" y="355.5" font-size="18" fill="#1e1e1e" text-anchor="middle">7 fixed checks</text>
-<text x="580" y="378" font-size="18" fill="#1e1e1e" text-anchor="middle">(no AI)</text>
+<text x="580" y="344.25" font-size="18" fill="#1e1e1e" text-anchor="middle">7 fixed checks</text>
+<text x="580" y="366.75" font-size="18" fill="#1e1e1e" text-anchor="middle">10 guardrails</text>
+<text x="580" y="389.25" font-size="18" fill="#1e1e1e" text-anchor="middle">(no AI)</text>
 <rect x="760" y="310" width="170" height="100" rx="12" fill="#d0bfff" stroke="#8b5cf6" stroke-width="2" opacity="1.0"/>
 <text x="845" y="344.25" font-size="18" fill="#1e1e1e" text-anchor="middle">report.py</text>
 <text x="845" y="366.75" font-size="18" fill="#1e1e1e" text-anchor="middle">quotes</text>
@@ -28,29 +29,29 @@
 <text x="580" y="176.75" font-size="18" fill="#1e1e1e" text-anchor="middle">export_findings.py</text>
 <rect x="1000" y="130" width="180" height="80" rx="12" fill="#a5d8ff" stroke="#4a9eed" stroke-width="2" opacity="1.0"/>
 <text x="1090" y="176.75" font-size="18" fill="#1e1e1e" text-anchor="middle">CSV file</text>
-<rect x="490" y="530" width="180" height="100" rx="12" fill="#fff3bf" stroke="#b45309" stroke-width="2" opacity="1.0" stroke-dasharray="8 6"/>
+<rect x="490" y="530" width="180" height="100" rx="12" fill="#fff3bf" stroke="#b45309" stroke-width="2" opacity="1.0"/>
 <text x="580" y="575.5" font-size="18" fill="#1e1e1e" text-anchor="middle">AI layer</text>
-<text x="580" y="598" font-size="18" fill="#1e1e1e" text-anchor="middle">(planned)</text>
-<rect x="490" y="730" width="180" height="80" rx="12" fill="#ffd8a8" stroke="#b45309" stroke-width="2" opacity="1.0" stroke-dasharray="8 6"/>
+<text x="580" y="598" font-size="18" fill="#1e1e1e" text-anchor="middle">(optional)</text>
+<rect x="490" y="730" width="180" height="80" rx="12" fill="#ffd8a8" stroke="#b45309" stroke-width="2" opacity="1.0"/>
 <text x="580" y="765.5" font-size="18" fill="#1e1e1e" text-anchor="middle">Claude API</text>
 <text x="580" y="788" font-size="18" fill="#1e1e1e" text-anchor="middle">(cloud)</text>
 <rect x="800" y="730" width="380" height="80" rx="12" fill="#c3fae8" stroke="#06b6d4" stroke-width="2" opacity="1.0"/>
-<text x="990" y="765.5" font-size="18" fill="#1e1e1e" text-anchor="middle">35 automated tests cover</text>
-<text x="990" y="788" font-size="18" fill="#1e1e1e" text-anchor="middle">the checks and the report</text>
+<text x="990" y="765.5" font-size="18" fill="#1e1e1e" text-anchor="middle">Tests and a package scan</text>
+<text x="990" y="788" font-size="18" fill="#1e1e1e" text-anchor="middle">run on every pull request</text>
 <rect x="20" y="732" width="44" height="26" rx="4" fill="#d0bfff" stroke="#8b5cf6" stroke-width="2" opacity="1.0"/>
-<rect x="20" y="776" width="44" height="26" rx="4" fill="#fff3bf" stroke="#b45309" stroke-width="2" opacity="1.0" stroke-dasharray="8 6"/>
+<rect x="20" y="776" width="44" height="26" rx="4" fill="#fff3bf" stroke="#b45309" stroke-width="2" opacity="1.0"/>
 <text x="390" y="52" font-size="32" fill="#1e1e1e">AI Agent Security Reviewer</text>
 <text x="250" y="122" font-size="20" fill="#5b21b6">The reviewer (lab code)</text>
 <text x="55" y="298" font-size="18" fill="#b91c1c">UNTRUSTED</text>
 <text x="679" y="346" font-size="18" fill="#1e1e1e">findings</text>
 <text x="592" y="266" font-size="18" fill="#1e1e1e">findings</text>
 <text x="592" y="476" font-size="18" fill="#92400e">findings</text>
-<text x="250" y="612" font-size="18" fill="#92400e">settings, without</text>
-<text x="250" y="634.5" font-size="18" fill="#92400e">the answer key</text>
+<text x="250" y="612" font-size="18" fill="#92400e">settings, without the</text>
+<text x="250" y="634.5" font-size="18" fill="#92400e">answer key or secrets</text>
 <text x="686" y="612" font-size="18" fill="#92400e">can add concerns,</text>
 <text x="686" y="634.5" font-size="18" fill="#92400e">never remove findings</text>
-<text x="76" y="751" font-size="18" fill="#1e1e1e">Solid line: built</text>
-<text x="76" y="795" font-size="18" fill="#1e1e1e">Dashed line: planned</text>
+<text x="76" y="751" font-size="18" fill="#1e1e1e">Fixed rules, no AI</text>
+<text x="76" y="795" font-size="18" fill="#1e1e1e">Uses AI</text>
 <polyline points="190,360 250,360" fill="none" stroke="#1e1e1e" stroke-width="2" marker-end="url(#k)"/>
 <polyline points="430,360 490,360" fill="none" stroke="#1e1e1e" stroke-width="2" marker-end="url(#k)"/>
 <polyline points="670,360 760,360" fill="none" stroke="#1e1e1e" stroke-width="2" marker-end="url(#k)"/>
@@ -58,8 +59,8 @@
 <polyline points="1090,410 1090,530" fill="none" stroke="#1e1e1e" stroke-width="2" marker-end="url(#k)"/>
 <polyline points="580,310 580,210" fill="none" stroke="#1e1e1e" stroke-width="2" marker-end="url(#k)"/>
 <polyline points="680,170 1000,170" fill="none" stroke="#1e1e1e" stroke-width="2" marker-end="url(#k)"/>
-<polyline points="580,410 580,530" fill="none" stroke="#b45309" stroke-width="2" stroke-dasharray="8 6" marker-end="url(#o)"/>
-<polyline points="340,410 340,580 490,580" fill="none" stroke="#b45309" stroke-width="2" stroke-dasharray="8 6" marker-end="url(#o)"/>
-<polyline points="670,580 845,580 845,410" fill="none" stroke="#b45309" stroke-width="2" stroke-dasharray="8 6" marker-end="url(#o)"/>
-<polyline points="580,630 580,730" fill="none" stroke="#b45309" stroke-width="2" stroke-dasharray="8 6" marker-end="url(#o)" marker-start="url(#o)"/>
+<polyline points="580,410 580,530" fill="none" stroke="#b45309" stroke-width="2" marker-end="url(#o)"/>
+<polyline points="340,410 340,580 490,580" fill="none" stroke="#b45309" stroke-width="2" marker-end="url(#o)"/>
+<polyline points="670,580 845,580 845,410" fill="none" stroke="#b45309" stroke-width="2" marker-end="url(#o)"/>
+<polyline points="580,630 580,730" fill="none" stroke="#b45309" stroke-width="2" marker-end="url(#o)" marker-start="url(#o)"/>
 </svg>

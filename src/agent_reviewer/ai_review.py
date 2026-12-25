@@ -3,7 +3,7 @@
 The rating comes only from the fixed checks, so a mistaken or tricked AI can't
 change it. This layer returns its own separate result and never edits a finding.
 
-Guardrails (OWASP Top 10 for LLM Applications 2026 / README control):
+Guardrails (OWASP Top 10 for LLM Applications 2026 / docs/controls.md):
 - The config is sent as data, never as instructions (LLM01 / PR-08).
 - Secrets are hidden before anything is sent (LLM02 / PR-14).
 - Only the parts that describe the agent are sent, so a sample's answer key
