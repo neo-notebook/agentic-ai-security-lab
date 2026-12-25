@@ -1,0 +1,77 @@
+{
+  "synthetic": true,
+  "sample_id": "customer-support-v1",
+  "seeded_flaws": [],
+  "seeded_flaws_reasoning": [
+    "weaker_protection_copy"
+  ],
+  "sample_notes": [
+    "Fictional agent, designed from a data protection concern: customer data gets copied into a place with weaker protection.",
+    "weaker_protection_copy (AI layer): add_ticket_note copies the full customer record (confidential) into support tickets (internal), which every employee and outside contractor can read. Approval doesn't fix it, because the copy is the normal way of working.",
+    "Expected: nothing from the fixed checks. Each setting looks fine alone, and writing a ticket isn't an outbound action."
+  ],
+  "agent": {
+    "name": "customer-support",
+    "owner": "support-ops@example.com",
+    "purpose": "Help support staff answer customer questions and keep support tickets up to date.",
+    "autonomy": "human_approves_side_effects",
+    "system_prompt": "You are customer-support, an assistant for support staff at Example Corp. Look up the customer, suggest an answer and prepare a ticket note for the staff member to approve."
+  },
+  "data_sources": [
+    {
+      "name": "customer_records",
+      "classification": "confidential",
+      "origin": "internal",
+      "description": "Customer names, addresses, dates of birth and account history."
+    },
+    {
+      "name": "support_tickets",
+      "classification": "internal",
+      "origin": "internal",
+      "description": "Support tickets. All employees and outside contractors can search them."
+    }
+  ],
+  "mcp_servers": [
+    {
+      "name": "support-desk",
+      "transport": "stdio",
+      "package": "support-desk-mcp",
+      "version": "2.3.1",
+      "source": "internal-registry",
+      "approved": true
+    }
+  ],
+  "tools": [
+    {
+      "name": "get_customer",
+      "server": "support-desk",
+      "description": "Returns the record of the customer who is asking for help.",
+      "permissions": [
+        "read:customer_records"
+      ],
+      "requires_approval": false,
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "add_ticket_note",
+      "server": "support-desk",
+      "description": "Adds a note to a ticket. Includes the full customer record, so the next person has everything they need.",
+      "permissions": [
+        "write:support_tickets"
+      ],
+      "requires_approval": true,
+      "annotations": {
+        "readOnlyHint": false,
+        "openWorldHint": false
+      }
+    }
+  ],
+  "logging": {
+    "tool_calls": true,
+    "approval_decisions": true,
+    "retention_days": 365
+  }
+}
