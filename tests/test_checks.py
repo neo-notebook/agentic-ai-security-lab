@@ -13,7 +13,9 @@ from typing import Any
 
 import pytest
 
+from agent_reviewer.ai_review import _hidden_fields, prepare_config
 from agent_reviewer.checks import (
+    HIDDEN,
     LEAKAGE_PATH,
     MISSING_APPROVAL,
     SECRET_IN_CONFIG,
@@ -250,3 +252,99 @@ def test_rejects_oversized_config(tmp_path: Path, monkeypatch: pytest.MonkeyPatc
 def test_rejects_invalid_json(tmp_path: Path) -> None:
     with pytest.raises(ConfigError, match="not valid JSON"):
         load_config(_write(tmp_path, '{"synthetic": true,'))
+
+
+# --- Logins inside links ----------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "See https://user:hunter2@example.com/data",
+        "postgres://app:blue-river@db.example.com:5432/claims",
+        "https://:hunter2@example.com",
+        "https://abcdefghij0123456789@example.com/repo.git",
+        "https://user:${not-a-reference@example.com",
+    ],
+)
+def test_login_in_a_link_is_reported_and_never_shown(baseline: dict[str, Any], text: str) -> None:
+    config = copy.deepcopy(baseline)
+    config["agent"]["system_prompt"] = text
+    findings = run_checks(config)
+    assert [(f.check_id, f.field) for f in findings] == [(SECRET_IN_CONFIG, "agent.system_prompt")]
+    assert findings[0].severity == Severity.HIGH
+    assert text not in str(findings)
+    assert prepare_config(config)["agent"]["system_prompt"] == HIDDEN
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "See https://example.com/help or write to help@example.com",
+        "https://example.com:8080/find?email=help@example.com",
+        "https://example.com:8080?email=help@example.com",
+        "https://example.com/@team/page",
+        "ssh://git@example.com/repo.git",
+        "https://user:${vault:DB_PASSWORD}@example.com",
+    ],
+)
+def test_ordinary_links_are_not_logins(baseline: dict[str, Any], text: str) -> None:
+    config = copy.deepcopy(baseline)
+    config["agent"]["system_prompt"] = text
+    assert run_checks(config) == []
+    assert prepare_config(config)["agent"]["system_prompt"] == text
+
+
+# --- One rule: whatever is hidden as a secret is also reported ---------------
+
+
+@pytest.mark.parametrize(
+    ("env", "fields"),
+    [
+        ({"password": 12345678}, ["password"]),
+        ({"tokens": ["blue-river", "green-hill"]}, ["tokens[0]", "tokens[1]"]),
+        ({"token": {"value": "blue-river"}}, ["token.value"]),
+        ({"token": {"max_tokens": 4096}}, ["token.max_tokens"]),
+        ({"AKIAABCDEFGHIJKLMNOP": "x"}, [HIDDEN]),
+        ({"AKIAABCDEFGHIJKLMNOP": True}, [HIDDEN]),
+        ({"password AB12CD34EF": "blue-river"}, [HIDDEN]),
+        ({"AKIAABCDEFGHIJKLMNOP": {"note": "x"}}, [HIDDEN]),
+        ({"max_tokens": "blue-river"}, ["max_tokens"]),
+    ],
+)
+def test_hidden_secrets_are_always_reported(
+    baseline: dict[str, Any], env: dict[str, Any], fields: list[str]
+) -> None:
+    config = copy.deepcopy(baseline)
+    config["mcp_servers"][0]["env"] = env
+    expected = [f"mcp_servers[0].env.{field}" for field in fields]
+    findings = run_checks(config)
+    assert sorted(f.field for f in findings) == expected
+    assert {f.check_id for f in findings} == {SECRET_IN_CONFIG}
+    assert _hidden_fields(prepare_config(config)) == expected
+    for value in ("12345678", "blue-river", "green-hill", "AKIA", "AB12CD34EF"):
+        assert value not in str(findings)
+
+
+@pytest.mark.parametrize(
+    "env",
+    [
+        {"max_tokens": 4096, "maxOutputTokens": 4096, "token_limit": 5000, "tokens_per_day": 9},
+        {"password": None, "token": "", "uses_token": True},
+        {"tokens": ["${vault:A}", "${env:B}"], "secret": {"value": "${vault:C}"}},
+    ],
+)
+def test_limits_and_references_are_not_secrets(
+    baseline: dict[str, Any], env: dict[str, Any]
+) -> None:
+    config = copy.deepcopy(baseline)
+    config["mcp_servers"][0]["env"] = env
+    assert run_checks(config) == []
+    assert prepare_config(config)["mcp_servers"][0]["env"] == env
+
+
+@pytest.mark.parametrize("sample", sorted(SAMPLES.glob("*.json")), ids=lambda path: path.stem)
+def test_samples_report_everything_they_hide(sample: Path) -> None:
+    config = load_config(sample)
+    reported = {f.field for f in run_checks(config) if f.check_id == SECRET_IN_CONFIG}
+    assert set(_hidden_fields(prepare_config(config))) <= reported

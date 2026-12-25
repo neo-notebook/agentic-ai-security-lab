@@ -18,17 +18,16 @@ a person reviews everything this layer says.
 """
 
 import json
-import re
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
 from agent_reviewer.checks import (
     HIDDEN,
-    SECRET_KEY_RE,
-    SECRET_REFERENCE_RE,
-    SECRET_VALUE_PATTERNS,
     Finding,
+    is_secret,
+    looks_secret,
+    names_secret,
 )
 
 MAX_INPUT_CHARS = 60_000
@@ -39,8 +38,6 @@ MAX_CONCERNS = 10
 # A list of what may be sent, not of what to remove: a new label added to a
 # sample later stays out by default.
 SECTIONS_TO_SEND = ("agent", "data_sources", "mcp_servers", "tools", "logging")
-
-URL_LOGIN_RE = re.compile(r"://[^/\s]*@")  # https://user:password@host
 
 INSTRUCTIONS = """\
 You help a security reviewer assess the configuration of an AI agent.
@@ -121,23 +118,14 @@ def _hide_secrets(value: Any, secret_name: bool = False) -> Any:
     # losing some context is better than sending half a password.
     if isinstance(value, dict):
         return {
-            HIDDEN if _looks_secret(key) else key: _hide_secrets(
-                child, secret_name or SECRET_KEY_RE.search(key) is not None
+            HIDDEN if looks_secret(key) else key: _hide_secrets(
+                child, secret_name or names_secret(key, child)
             )
             for key, child in value.items()
         }
     if isinstance(value, list):
         return [_hide_secrets(child, secret_name) for child in value]
-    if value is None or isinstance(value, bool):
-        return value
-    text = str(value)
-    if secret_name and text.strip() and not SECRET_REFERENCE_RE.match(text.strip()):
-        return HIDDEN
-    return HIDDEN if _looks_secret(text) else value
-
-
-def _looks_secret(text: str) -> bool:
-    return any(p.search(text) for p in (*SECRET_VALUE_PATTERNS, URL_LOGIN_RE))
+    return HIDDEN if is_secret(value, secret_name) else value
 
 
 def build_data(safe_config: dict[str, Any], findings: list[Finding]) -> str:
@@ -218,7 +206,7 @@ def _acceptable_text(text: Any) -> bool:
         isinstance(text, str)
         and text.strip() != ""
         and len(text) <= MAX_TEXT_CHARS
-        and not _looks_secret(text)
+        and not looks_secret(text)
     )
 
 
@@ -229,8 +217,13 @@ def _hidden_fields(value: Any, path: str = "") -> list[str]:
     elif isinstance(value, list):
         children = [(f"{path}[{i}]", child) for i, child in enumerate(value)]
     else:
-        return [path] if value == HIDDEN or path.endswith(HIDDEN) else []
-    return [field for child_path, child in children for field in _hidden_fields(child, child_path)]
+        return [path] if value == HIDDEN else []
+    fields = []
+    for child_path, child in children:
+        if child_path.endswith(HIDDEN):  # the field's name was hidden
+            fields.append(child_path)
+        fields += _hidden_fields(child, child_path)
+    return list(dict.fromkeys(fields))
 
 
 def _field_paths(value: Any, path: str = "") -> set[str]:

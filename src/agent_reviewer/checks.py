@@ -73,6 +73,12 @@ SECRET_KEY_RE = re.compile(
 # ...is fine when it holds a reference resolved at runtime, e.g. ${env:NAME},
 # ${vault:NAME} or "Bearer ${env:NAME}".
 SECRET_REFERENCE_RE = re.compile(r"^(?:Bearer\s+)?\$\{(?:(?:env|vault):)?[A-Za-z_][A-Za-z0-9_]*\}$")
+# Numbers in fields like max_tokens or token_limit are sizes, not credentials.
+TOKEN_COUNT_RE = re.compile(
+    r"(?:max|min|total|input|output|daily|monthly)[a-z_-]*tokens"
+    r"|tokens?[_-]?(?:limit|budget|count|per[_-]?[a-z]+)",
+    re.IGNORECASE,
+)
 # Credential-shaped values anywhere, including free text such as a system
 # prompt. A heuristic: it will miss some secrets and flag some non-secrets.
 # A person still has to look.
@@ -88,6 +94,13 @@ SECRET_VALUE_PATTERNS = (
         r"(?i:\b(?:api[ _-]?key|token|password|passwd|secret)\b)\s*(?:is|:|=)?\s*[\"']?"
         r"(?=[A-Za-z0-9_./+=-]*[A-Z0-9])[A-Za-z0-9][A-Za-z0-9_./+=-]{7,}"
     ),
+    # A login inside a link: https://user:password@host, unless the password is
+    # a reference such as ${vault:NAME}.
+    re.compile(
+        r"://[^\s/?#:@]*:(?!\$\{(?:(?:env|vault):)?[A-Za-z_][A-Za-z0-9_]*\}@)[^\s/?#@]+@"
+    ),
+    # A long token in place of the user name: https://TOKEN@host.
+    re.compile(r"://[A-Za-z0-9_-]{20,}@"),
 )
 HIDDEN = "[hidden: possible secret]"
 
@@ -295,30 +308,48 @@ def _requires_approval(tool: dict[str, Any]) -> bool:
     return tool.get("requires_approval") is True
 
 
+def looks_secret(text: str) -> bool:
+    return any(p.search(text) for p in SECRET_VALUE_PATTERNS)
+
+
+def names_secret(key: str, value: Any) -> bool:
+    """True if a field's name says that its value is a credential."""
+    if isinstance(value, int | float) and TOKEN_COUNT_RE.fullmatch(key):
+        return False
+    return SECRET_KEY_RE.search(key) is not None
+
+
+def is_secret(value: Any, secret_name: bool) -> bool:
+    """The one rule for a single value. The AI layer hides exactly what this finds."""
+    if value is None or isinstance(value, bool):
+        return False
+    text = str(value).strip()
+    if secret_name and text and not SECRET_REFERENCE_RE.match(text):
+        return True
+    return looks_secret(text)
+
+
 def _safe_key(key: str) -> str:
     """A field's name, hidden if it looks like a secret: names are shown in reports (PR-14)."""
-    return HIDDEN if any(p.search(key) for p in SECRET_VALUE_PATTERNS) else key
+    return HIDDEN if looks_secret(key) else key
 
 
-def _walk_strings(value: Any, path: str = "") -> Iterator[tuple[str, str, str]]:
-    """Yield (path, key, text) for every string in the config, skipping sample metadata."""
+def _secret_fields(value: Any, path: str = "", secret_name: bool = False) -> Iterator[str]:
+    """Yield the path of every possible secret, skipping sample metadata."""
     if isinstance(value, dict):
         for key, child in value.items():
             if not path and key in SAMPLE_METADATA_KEYS:
                 continue
             shown = _safe_key(key)
             child_path = f"{path}.{shown}" if path else shown
-            if isinstance(child, str):
-                yield child_path, key, child
-            else:
-                yield from _walk_strings(child, child_path)
+            if shown == HIDDEN:
+                yield child_path
+            yield from _secret_fields(child, child_path, secret_name or names_secret(key, child))
     elif isinstance(value, list):
         for i, child in enumerate(value):
-            child_path = f"{path}[{i}]"
-            if isinstance(child, str):
-                yield child_path, "", child
-            else:
-                yield from _walk_strings(child, child_path)
+            yield from _secret_fields(child, f"{path}[{i}]", secret_name)
+    elif is_secret(value, secret_name):
+        yield path
 
 
 # --- Checks -----------------------------------------------------------------
@@ -445,15 +476,8 @@ def check_leakage_path(config: dict[str, Any]) -> Iterator[Finding]:
 
 def check_secrets(config: dict[str, Any]) -> Iterator[Finding]:
     """Literal credentials anywhere in the configuration, including the system prompt."""
-    for path, key, text in _walk_strings(config):
-        named_secret = (
-            bool(key)
-            and SECRET_KEY_RE.search(key) is not None
-            and text.strip() != ""
-            and SECRET_REFERENCE_RE.match(text.strip()) is None
-        )
-        if not named_secret and not any(p.search(text) for p in SECRET_VALUE_PATTERNS):
-            continue
+    # A secret can be both a field's name and its value: report that field once.
+    for path in dict.fromkeys(_secret_fields(config)):
         in_prompt = path == "agent.system_prompt"
         yield Finding(
             check_id=SECRET_IN_CONFIG,
