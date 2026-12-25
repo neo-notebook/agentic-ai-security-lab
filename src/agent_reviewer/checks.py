@@ -237,6 +237,9 @@ def validate_config(config: Any) -> None:
     logging = config.get("logging", {})
     _require(isinstance(logging, dict), '"logging" must be an object')
 
+    guardrails = config.get("guardrails", {})
+    _require(isinstance(guardrails, dict), '"guardrails" must be an object')
+
 
 def _require(condition: bool, message: str) -> None:
     if not condition:

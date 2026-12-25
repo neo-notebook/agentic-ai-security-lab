@@ -46,6 +46,8 @@ This is what the reviewer looks for in *other* agents' configurations (v0 scope)
 | Unvetted MCP servers | Servers from unknown sources or unpinned versions | ASI04 · LLM03 |
 | Missing audit logging | No record of tool calls or decisions | ASI10 |
 
+**Guardrail checklist.** A second list asks whether 10 common protections are in place: log retention, limits, separation of outside content, output checks, a named approver, an off switch, grounded answers, data protection, the user's own access, and testing before changes. Each is *stated*, *missing*, *not stated* or *not needed*. A config can only claim a guardrail exists, so the checklist never changes the rating. Run it for free with `python scripts/guardrail_check.py <config.json>`.
+
 **Risk rating** uses the talk's method — task **autonomy** combined with **impact × likelihood** — which also sets the human-in-the-loop tier the reviewed agent should have.
 
 **Design choice from the talk:** deterministic checks first (rules over the config that don't depend on a model), then reasoning-based review layered on top for what rules can't judge, such as whether a system prompt's stated purpose matches the tools granted.

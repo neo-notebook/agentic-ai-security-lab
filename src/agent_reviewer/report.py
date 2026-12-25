@@ -2,6 +2,7 @@
 
 from agent_reviewer.ai_review import AIReview
 from agent_reviewer.checks import Finding
+from agent_reviewer.guardrails import Guardrail, Status
 
 
 # The worst finding sets the rating, because one open door is enough for an attacker.
@@ -77,8 +78,41 @@ def ai_section(review: AIReview, findings: list[Finding]) -> list[str]:
     return lines
 
 
+def guardrail_section(guardrails: list[Guardrail]) -> list[str]:
+    counts = [
+        f"{sum(guardrail.status == status for guardrail in guardrails)} {status}"
+        for status in Status
+    ]
+    lines = [
+        "## Guardrail checklist",
+        "",
+        "\"Stated\" means the config claims it. It doesn't prove that it works. "
+        "Nothing here changes the rating, and the AI does not see these answers.",
+        "",
+        f"**{', '.join(counts)}**",
+        "",
+        "| Guardrail | Answer | Detail | Where | Maps to |",
+        "|---|---|---|---|---|",
+    ]
+    for guardrail in guardrails:
+        lines.append(
+            f"| {guardrail.name} | **{guardrail.status}** | {guardrail.detail} "
+            f"| `{guardrail.field}` | {', '.join(guardrail.maps_to)} |"
+        )
+    lines += [
+        "",
+        "LLM = OWASP Top 10 for LLM Applications (2025). "
+        "ASI = OWASP Top 10 for Agentic Applications (2026).",
+        "",
+    ]
+    return lines
+
+
 def render_report(
-    findings: list[Finding], agent_name: str, ai_review: AIReview | None = None
+    findings: list[Finding],
+    agent_name: str,
+    ai_review: AIReview | None = None,
+    guardrails: list[Guardrail] | None = None,
 ) -> str:
     lines = [
         "# Agent security review",
@@ -93,6 +127,8 @@ def render_report(
     lines.append("")
 
     worst_first = sorted(findings, key=lambda finding: finding.severity, reverse=True)
+    if guardrails is not None:
+        lines += guardrail_section(guardrails)
     if ai_review is not None:
         lines += ai_section(ai_review, worst_first)
 
