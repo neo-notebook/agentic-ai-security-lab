@@ -42,6 +42,9 @@ def ai_section(review: AIReview, findings: list[Finding]) -> list[str]:
     if review.error:
         return lines + [f"The AI review did not complete: {quote(review.error)}", ""]
 
+    if review.model:
+        lines += [f"Answered by: {quote(review.model)}", ""]
+
     if review.hidden:
         lines += [
             "The AI could not see these fields, because they may contain a secret. "

@@ -95,6 +95,7 @@ class AIReview:
     dropped: int = 0  # items that failed our checks
     hidden: tuple[str, ...] = ()  # fields the AI could not see, so a person must read them
     error: str = ""  # why there is no AI review, if it failed
+    model: str = ""  # the model that answered
 
 
 def run_ai_review(config: dict[str, Any], findings: list[Finding], ask: AskModel) -> AIReview:
