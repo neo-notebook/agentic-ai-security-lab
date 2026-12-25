@@ -77,6 +77,7 @@ def test_guardrails_point_at_the_right_risks():
     "path",
     [
         "README.md",
+        "docs/controls.md",
         "docs/threat-model.md",
         "src/agent_reviewer/ai_review.py",
         "src/agent_reviewer/checks.py",

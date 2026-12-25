@@ -1,8 +1,8 @@
 """Deterministic checks over a submitted (synthetic) agent configuration.
 
 This is the reviewer's first layer: rules that don't depend on a model. The
-reasoning-based layer (v0.1) sits on top and is cross-checked against these
-results (README control PR-11).
+AI layer (ai_review.py) sits on top and can't change these results. IDs such as
+PR-11 are explained in docs/controls.md.
 
 Design rules
 - The configuration is untrusted data (PR-08). It is parsed and inspected,
@@ -75,7 +75,7 @@ SECRET_KEY_RE = re.compile(
 SECRET_REFERENCE_RE = re.compile(r"^(?:Bearer\s+)?\$\{(?:(?:env|vault):)?[A-Za-z_][A-Za-z0-9_]*\}$")
 # Credential-shaped values anywhere, including free text such as a system
 # prompt. A heuristic: it will miss some secrets and flag some non-secrets.
-# CI secret scanning (v0.1) is the backstop.
+# A person still has to look.
 SECRET_VALUE_PATTERNS = (
     re.compile(r"\bAKIA[0-9A-Z]{16}\b"),  # AWS access key ID format
     re.compile(r"\bgh[pousr]_[A-Za-z0-9]{36,}"),  # GitHub token format
@@ -158,7 +158,7 @@ def _reject_constant(name: str) -> None:
 
 
 def validate_config(config: Any) -> None:
-    """Enforce the minimal structure the checks rely on. A full schema comes in v0.1 (PR-07)."""
+    """Enforce the minimal structure the checks rely on. It is not a full schema (PR-07)."""
     _require(isinstance(config, dict), "configuration must be a JSON object")
     _require(config.get("synthetic") is True, '"synthetic": true is required (synthetic data only)')
 

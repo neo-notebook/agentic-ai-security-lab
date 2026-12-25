@@ -1,6 +1,6 @@
 # NIST AI RMF mapping
 
-> **Placeholder.** Planned for v0.1. Nothing below is a mapping yet.
+> **Placeholder.** Planned. Nothing below is a mapping yet.
 
 Maps the lab's controls and tests to the four NIST AI RMF 1.0 functions.
 
