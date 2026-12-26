@@ -44,7 +44,7 @@ python scripts/export_findings.py data/samples/expense_helper_risky.json
 python scripts/export_findings.py data/samples/instructions/ticket_triage.md
 ```
 
-Only the exposed secrets check and the AI review work on Markdown. The other six checks and the guardrail questions need labelled settings, so the report lists them as **not checked**. The AI review has not been tested on Markdown yet.
+Only the exposed secrets check and the AI review work on Markdown. The other six checks and the guardrail questions need labelled settings, so the report lists them as **not checked**. In a small test of two files, the AI found the planted attack in both runs. The secrets check alone found nothing ([results](docs/results.md#markdown-files)).
 
 **The AI review is optional and paid.** It costs a few cents a run and sends the sample to Anthropic, so only use made-up agents. Sign in first with `ant auth login` ([how to install `ant`](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart)).
 

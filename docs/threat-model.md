@@ -30,7 +30,7 @@ I rate all three as critical, because together they can make a dangerous agent l
 | A software package is tampered with | `anthropic` is pinned, and packages are scanned on every pull request | **Medium.** The packages it depends on are not pinned |
 | Text in the file fakes an approval or adds a link to the report | Untrusted text is quoted as plain text | **Low** |
 | The Claude sign-in is stolen, or costs run away | No keys in the code. Size, time and answer length are limited. A closing script signs out | **Low** |
-| A short report on a Markdown file is mistaken for a clean one | The rating says "not rated" unless a secret is found, and the report lists every check that didn't run | **Medium.** It relies on the AI review and a careful reader, and the AI is not yet tested on Markdown |
+| A short report on a Markdown file is mistaken for a clean one | The rating says "not rated" unless a secret is found, and the report lists every check that didn't run | **Medium.** It relies on the AI review and a careful reader, and the AI has been tested on only two Markdown files |
 | A broken or huge file crashes the review | Size limit, strict JSON and structure checks | **Low.** It is not a full schema |
 
 ## Framework mapping
