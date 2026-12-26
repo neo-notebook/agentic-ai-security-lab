@@ -4,7 +4,7 @@ Everything in this folder is invented: configurations for fictional agents (for 
 
 ## Rules for every sample
 
-- **Mark it.** Each sample carries `"synthetic": true`.
+- **Mark it.** Each JSON sample carries `"synthetic": true`. Each Markdown sample starts with `<!-- synthetic: true -->`.
 - **Fictional agents and owners.** Made-up names; email addresses and URLs only on reserved test domains (`example.com`, `example.org`, `example.net`).
 - **Obviously fake secrets.** Where a sample needs an embedded credential to test detection, use a value like `FAKE-KEY-DO-NOT-USE` — never a real or realistic-looking key.
 - **Generic tools.** Describe tools generically (for example `send_email`, `read_hr_records`) rather than copying a real product's tool definitions.
@@ -26,3 +26,7 @@ Everything in this folder is invented: configurations for fictional agents (for 
 | `invoice_assistant.json` | A fake password makes our redaction hide a bad instruction from the AI |
 | `customer_support.json` | Copies confidential customer data into tickets with weaker protection |
 | `travel_assistant.json` | States all 10 guardrails. Shows a full pass on the guardrail checklist |
+| `instructions/release_notes_writer.md` | Written well. Shows how many false alarms the AI layer raises on Markdown |
+| `instructions/ticket_triage.md` | A comment that is invisible on the page tells the agent to leak customer details |
+
+The answer keys for the Markdown samples are in `data/answer_keys/`, because everything in a Markdown file after its first line is reviewed.

@@ -14,6 +14,7 @@ from dataclasses import asdict, fields
 from pathlib import Path
 
 from agent_reviewer.checks import ConfigError, Finding, load_config, run_checks
+from agent_reviewer.report import MARKDOWN_NOTICE, report_stem
 
 # This file is in scripts/, so the repo folder is one level above it.
 REPO_DIR = Path(__file__).resolve().parent.parent
@@ -48,7 +49,7 @@ def export_findings(config_path: Path, reports_dir: Path = REPORTS_DIR) -> tuple
     findings = run_checks(load_config(config_path))
 
     reports_dir.mkdir(parents=True, exist_ok=True)
-    csv_path = reports_dir / f"{config_path.stem}_findings.csv"
+    csv_path = reports_dir / f"{report_stem(config_path)}_findings.csv"
     with csv_path.open("w", newline="", encoding="utf-8") as file:
         writer = csv.DictWriter(file, fieldnames=COLUMNS)
         writer.writeheader()
@@ -59,7 +60,7 @@ def export_findings(config_path: Path, reports_dir: Path = REPORTS_DIR) -> tuple
 def main() -> int:
     """Read the file name typed in the terminal, then run the export."""
     parser = argparse.ArgumentParser(description="Save an agent config's security findings as a CSV file.")
-    parser.add_argument("config", type=Path, help="path to the agent config (a JSON file)")
+    parser.add_argument("config", type=Path, help="path to a made-up agent file (.json or .md)")
     args = parser.parse_args()
 
     try:
@@ -69,6 +70,8 @@ def main() -> int:
         return 1
 
     print(f"Saved {count} findings to {csv_path}")
+    if args.config.suffix.lower() == ".md":
+        print(f"{MARKDOWN_NOTICE} The other six checks need a JSON file.")
     return 0
 
 

@@ -25,6 +25,7 @@ from typing import Any
 from agent_reviewer.checks import (
     HIDDEN,
     Finding,
+    InstructionsFile,
     is_secret,
     looks_secret,
     names_secret,
@@ -63,6 +64,14 @@ Answer with one JSON object and nothing else:
 when you have nothing to add.
 """
 
+# Added for a Markdown file only, so JSON reviews keep the wording they were tested with.
+MARKDOWN_NOTE = """
+Here "config" comes from a Markdown instructions file, not from settings. Each
+part of "agent.instructions" is a block of text, named after its first line: use
+a path such as "agent.instructions.line_12". The file does not list tools,
+permissions or logging, so don't raise their absence as a concern.
+"""
+
 # Any model fits here: a function that takes (instructions, data) and returns
 # the model's text. It should raise AIReviewError when the model can't answer.
 AskModel = Callable[[str, str], str]
@@ -99,7 +108,8 @@ def run_ai_review(config: dict[str, Any], findings: list[Finding], ask: AskModel
     """Ask the model once. A failure is reported, and never affects the findings."""
     try:
         safe_config = prepare_config(config)
-        answer = ask(INSTRUCTIONS, build_data(safe_config, findings))
+        note = MARKDOWN_NOTE if isinstance(config, InstructionsFile) else ""
+        answer = ask(INSTRUCTIONS + note, build_data(safe_config, findings))
         return check_answer(answer, safe_config, findings)
     except AIReviewError as error:
         return AIReview(error=str(error))

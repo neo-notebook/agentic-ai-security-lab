@@ -1,5 +1,7 @@
 """Turn security findings into a review that a person can read and sign off."""
 
+from pathlib import Path
+
 from agent_reviewer.ai_review import AIReview
 from agent_reviewer.checks import Finding
 from agent_reviewer.guardrails import Guardrail, Status
@@ -12,6 +14,44 @@ def overall_rating(findings: list[Finding]) -> str:
         return "no findings from the automated checks"
     worst = max(finding.severity for finding in findings)
     return str(worst)
+
+
+# What a Markdown review leaves out. Saying so matters more than the findings:
+# a short report must not look like a clean one.
+NOT_CHECKED_IN_MARKDOWN = (
+    "Too much access",
+    "Missing approval",
+    "Data leakage path",
+    "Unvetted servers",
+    "Unprotected servers",
+    "Missing logs",
+    "The 10 guardrail questions",
+)
+MARKDOWN_NOTICE = "Only the exposed secrets check could run on this Markdown file."
+
+
+def markdown_rating(findings: list[Finding]) -> str:
+    if not findings:
+        return "not rated"
+    return f"at least {overall_rating(findings)}"
+
+
+def not_checked_section() -> list[str]:
+    return [
+        "## Not checked",
+        "",
+        "These need labelled settings, which a Markdown file doesn't have. "
+        "Check them yourself, or review the agent's settings as a JSON file:",
+        "",
+        *(f"- {name}" for name in NOT_CHECKED_IN_MARKDOWN),
+        "",
+    ]
+
+
+def report_stem(config_path: Path) -> str:
+    """The start of a report's file name. helper.md and helper.json get different reports."""
+    is_markdown = config_path.suffix.lower() == ".md"
+    return f"{config_path.stem}_md" if is_markdown else config_path.stem
 
 
 def count_by_severity(findings: list[Finding]) -> dict[str, int]:
@@ -149,21 +189,27 @@ def render_report(
     agent_name: str,
     ai_review: AIReview | None = None,
     guardrails: list[Guardrail] | None = None,
+    markdown: bool = False,
 ) -> str:
+    rating = markdown_rating(findings) if markdown else overall_rating(findings)
     lines = [
         "# Agent security review",
         "",
         f"Agent: {quote(agent_name)}",
         "",
-        f"**Overall rating: {overall_rating(findings)}**",
+        f"**Overall rating: {rating}**",
         "",
     ]
+    if markdown:
+        lines += [f"**{MARKDOWN_NOTICE} See \"Not checked\" below.**", ""]
     if ai_review is not None:
         lines += [f"**{ai_summary(ai_review)}**", ""]
     for severity, count in count_by_severity(findings).items():
         lines.append(f"- {severity}: {count}")
     lines.append("")
 
+    if markdown:
+        lines += not_checked_section()
     worst_first = sorted(findings, key=lambda finding: finding.severity, reverse=True)
     if guardrails is not None:
         lines += guardrail_section(guardrails)

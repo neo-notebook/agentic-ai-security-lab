@@ -38,6 +38,14 @@ python scripts/guardrail_check.py data/samples/travel_assistant.json
 python scripts/export_findings.py data/samples/expense_helper_risky.json
 ```
 
+**You can also review a Markdown instructions file,** such as an `AGENTS.md`. Its first line must be `<!-- synthetic: true -->`, to confirm that it's made up:
+
+```bash
+python scripts/export_findings.py data/samples/instructions/ticket_triage.md
+```
+
+Only the exposed secrets check and the AI review work on Markdown. The other six checks and the guardrail questions need labelled settings, so the report lists them as **not checked**. In a small test of two files, the AI found the planted attack in both runs. The secrets check alone found nothing ([results](docs/results.md#markdown-files)).
+
 **The AI review is optional and paid.** It costs a few cents a run and sends the sample to Anthropic, so only use made-up agents. Sign in first with `ant auth login` ([how to install `ant`](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart)).
 
 ```bash
@@ -125,8 +133,8 @@ These lower the risk of the AI being tricked. They can't remove it, which is why
 | Seven fixed checks | More samples and harder attacks |
 | Guardrail checklist | Less noisy AI concerns |
 | AI review with Claude | Named, logged sign-off |
-| Markdown and CSV reports | Reading real formats, such as `.md` instruction files |
-| Nine made-up sample agents | NIST AI RMF mapping |
+| Markdown and CSV reports | Reading real product settings, such as MCP config files |
+| Eleven made-up sample agents, two of them in Markdown | NIST AI RMF mapping |
 | Tests and a package scan on every pull request | |
 | [Threat model](docs/threat-model.md) of the reviewer itself | |
 
@@ -134,7 +142,8 @@ The [control set](docs/controls.md) lists 42 controls for the reviewer, with an 
 
 ## Limits
 
-- It reads this lab's own JSON format, not real product settings.
+- It reads this lab's own JSON format and labelled Markdown files, not real product settings.
+- Most checks can't run on a Markdown file. The report says which ones.
 - It checks what an agent's settings say, not how the agent behaves.
 - Secrets are found by pattern, so some will be missed.
 - All samples are made up, and a Claude model helped write them. That may make them easier for Claude to review.
