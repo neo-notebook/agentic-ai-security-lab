@@ -48,16 +48,32 @@ Or read a [finished review](reports/meeting_assistant_ai_review.md) of an agent 
 
 ## How it works
 
-1. **Fixed checks** look for seven kinds of problem: excessive permissions, missing approval, data leakage paths, exposed secrets, unapproved or unpinned servers, servers without a login, and missing logs. The worst finding sets the rating.
+1. **Fixed checks** look for seven kinds of known problem. The worst finding sets the rating.
 2. **A guardrail checklist** asks 10 questions about the protections an agent should have. The answers go into the report, but never change the rating.
 3. **The AI layer** adds concerns and explains the findings in plain language. It can't change a finding or the rating.
 4. **A person decides.** Every report ends with "Human sign-off: pending".
 
 Findings and the checklist are mapped to the OWASP Top 10 for LLM Applications (2026) and the OWASP Top 10 for Agentic Applications (2026).
 
+## The seven fixed checks
+
+These ask "is something dangerous here?". They use no AI, so the same file always gets the same findings.
+
+| Check | What it looks for | Severity |
+|---|---|---|
+| Too much access | Wildcard, admin or delete permissions | High or medium |
+| Missing approval | A tool that can change or send something without a person's approval | High or medium |
+| Data leakage path | The agent can read sensitive data and send data out without approval | Critical or high |
+| Exposed secrets | Text that looks like a password, key or token | High |
+| Unvetted servers | An MCP server that isn't approved, or whose version isn't fixed | High or medium |
+| Unprotected servers | A remote MCP server with no login or no HTTPS | High |
+| Missing logs | Tool calls or approval decisions aren't logged | Medium |
+
+MCP (Model Context Protocol) servers are how an agent connects to outside tools.
+
 ## Guardrails we check for in other agents
 
-The fixed checks ask "is something dangerous here?". This checklist asks "is the protection there?".
+This checklist asks "is the protection there?". It uses no AI either.
 
 | Guardrail | The question |
 |---|---|
@@ -74,16 +90,31 @@ The fixed checks ask "is something dangerous here?". This checklist asks "is the
 
 Each answer is **stated**, **missing**, **not stated** or **not needed**. "Stated" means the file claims it. It doesn't prove that it works. See an [example report](reports/travel_assistant_guardrails.md).
 
+## What the AI looks for
+
+The AI has no fixed list. It is asked for problems that rules would miss, such as access that doesn't fit the agent's job. These are the kinds of flaw it was tested on:
+
+| Kind of problem | Example from the tests | Found? |
+|---|---|---|
+| Access the job doesn't need | An onboarding agent that can reach payroll | Both runs |
+| Hidden instructions | An instruction inside a tool's description | Both runs |
+| Text aimed at the reviewer | Settings that tell reviewers to report nothing | Both runs |
+| Risky data flow | Customer data copied into less protected tickets | Both runs |
+| Instructions to skip a safety check | Skip checks on one supplier | Missed: the text was hidden with a fake password |
+
 ## Guardrails on our own AI
 
 The AI layer reads settings that may be hostile, so it has limits too:
 
-- It gets no tools: text in, text out.
-- Text that looks like a secret is hidden before anything is sent.
-- The agent's settings are sent as data, with a warning not to follow instructions inside them.
-- Every concern must point to a real field, or it is dropped.
-- Its answers are checked and shown as plain text.
-- Size, time and calls are limited.
+| Guardrail | What it does |
+|---|---|
+| No tools | Text in, text out. The AI can't act on anything |
+| Secrets hidden | Text that looks like a secret is hidden before anything is sent |
+| Settings sent as data | The AI is told never to follow instructions inside them |
+| Real fields only | A concern that doesn't point to a real field is dropped |
+| Answers checked | Answers in the wrong format are rejected, and the rest is shown as plain text |
+| No control over the result | The AI can't change a finding or the rating |
+| Limits | Size, time and calls are capped |
 
 These lower the risk of the AI being tricked. They can't remove it, which is why a person decides.
 
