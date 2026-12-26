@@ -110,7 +110,9 @@ The [control set](docs/controls.md) lists 42 controls for the reviewer, with an 
 
 ## About
 
-I'm a security practitioner with 10+ years in data protection and governance. I spoke about securing AI agents at BSides Edmonton 2025, and I built this lab to put that advice to the test.
+I'm a cybersecurity expert with 10+ years of experience in data protection, security controls and governance. I've implemented and managed controls in regulated industries, and now I focus on helping organizations adopt AI agents safely.
+
+I spoke about securing AI agents at BSides Edmonton 2025, and I built this lab to put that advice to the test.
 
 I built it with AI-assisted coding (Claude). The design decisions and final approval are mine.
 
