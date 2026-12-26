@@ -13,7 +13,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from agent_reviewer.checks import ConfigError, load_config
+from agent_reviewer.checks import ConfigError, InstructionsFile, load_config
 from agent_reviewer.guardrails import Guardrail, check_guardrails
 from agent_reviewer.report import render_guardrail_report
 
@@ -24,6 +24,8 @@ REPORTS_DIR = Path(__file__).resolve().parent.parent / "reports"
 def check(config_path: Path, reports_dir: Path = REPORTS_DIR) -> tuple[Path, list[Guardrail]]:
     """Check one config and save the report."""
     config = load_config(config_path)
+    if isinstance(config, InstructionsFile):
+        raise ConfigError("the guardrail questions need a JSON file, not Markdown")
     guardrails = check_guardrails(config)
 
     reports_dir.mkdir(parents=True, exist_ok=True)

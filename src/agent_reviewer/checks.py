@@ -31,6 +31,8 @@ from pathlib import Path
 from typing import Any
 
 MAX_CONFIG_BYTES = 1_000_000
+# The first line of every Markdown file. The rest of the file is all reviewed.
+MARKDOWN_LABEL = "<!-- synthetic: true -->"
 
 # Fields that describe a sample for tests and evals, not the agent under
 # review. Checks skip them, and the reasoning layer must never see them
@@ -103,10 +105,19 @@ SECRET_VALUE_PATTERNS = (
     re.compile(r"://[A-Za-z0-9_-]{20,}@"),
 )
 HIDDEN = "[hidden: possible secret]"
+PRIVATE_KEY_MARKER_RE = re.compile(r"-----(BEGIN|END) [A-Z ]*PRIVATE KEY-----")
 
 
 class ConfigError(ValueError):
     """The submitted configuration is malformed and was rejected."""
+
+
+class InstructionsFile(dict[str, Any]):
+    """A Markdown instructions file, such as AGENTS.md, as a config the checks can read.
+
+    It is its own type, not a field in the config, so a JSON file can't claim to
+    be Markdown and skip the checks that need labelled settings.
+    """
 
 
 class Severity(IntEnum):
@@ -135,12 +146,17 @@ class Finding:
 
 
 def load_config(path: str | Path) -> dict[str, Any]:
-    """Read and validate a configuration file. Raises ConfigError if it's unsafe to review."""
+    """Read and validate a JSON config or a Markdown instructions file.
+
+    Raises ConfigError if it's unsafe to review.
+    """
     path = Path(path)
     with path.open("rb") as f:
         raw = f.read(MAX_CONFIG_BYTES + 1)
     if len(raw) > MAX_CONFIG_BYTES:
         raise ConfigError(f"{path.name}: larger than {MAX_CONFIG_BYTES} bytes")
+    if path.suffix.lower() == ".md":
+        return _load_markdown(path, raw)
     try:
         config = json.loads(
             raw.decode("utf-8"),
@@ -153,6 +169,70 @@ def load_config(path: str | Path) -> dict[str, Any]:
         raise ConfigError(f"{path.name}: not valid JSON ({exc.msg}, line {exc.lineno})") from exc
     validate_config(config)
     return config
+
+
+def _load_markdown(path: Path, raw: bytes) -> InstructionsFile:
+    """Split the file into blocks of text, each named after its first line's number."""
+    try:
+        text = raw.decode("utf-8-sig")
+    except UnicodeDecodeError as exc:
+        raise ConfigError(f"{path.name}: not UTF-8") from exc
+    lines = text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+    _require(
+        lines[0].strip() == MARKDOWN_LABEL,
+        f"{path.name}: the first line must be {MARKDOWN_LABEL} (synthetic data only)",
+    )
+    _require_name(path.stem, "the file name")
+    blocks = _join_split_secrets(_blocks(lines))
+    _require(bool(blocks), f"{path.name}: there is nothing to review")
+    instructions = {f"line_{number}": block for number, block in blocks}
+    return InstructionsFile(
+        synthetic=True, agent={"name": path.stem, "instructions": instructions}
+    )
+
+
+def _blocks(lines: list[str]) -> list[tuple[int, str]]:
+    """Text between blank lines, as (first line number, text). The label is left out."""
+    blocks: list[tuple[int, list[str]]] = []
+    after_blank = True
+    for number, line in enumerate(lines[1:], start=2):
+        if not line.strip():
+            after_blank = True
+            continue
+        if after_blank:
+            blocks.append((number, []))
+            after_blank = False
+        blocks[-1][1].append(line)
+    return [(number, "\n".join(block)) for number, block in blocks]
+
+
+def _join_split_secrets(blocks: list[tuple[int, str]]) -> list[tuple[int, str]]:
+    """Join blocks when a secret runs across the blank line between them.
+
+    For example a heading "API key" with the key below it, or a private key with
+    a blank line inside. Otherwise neither half would look like a secret.
+    """
+    joined: list[tuple[int, list[str]]] = []
+    previous = ""
+    in_private_key = False
+    for number, block in blocks:
+        if in_private_key or (joined and _secret_crosses(previous, block)):
+            joined[-1][1].append(block)
+        else:
+            joined.append((number, [block]))
+        for marker in PRIVATE_KEY_MARKER_RE.finditer(block):
+            in_private_key = marker.group(1) == "BEGIN"
+        previous = block
+    return [(number, "\n\n".join(parts)) for number, parts in joined]
+
+
+def _secret_crosses(first: str, second: str) -> bool:
+    text = f"{first}\n\n{second}"
+    return any(
+        match.start() < len(first) and match.end() > len(first) + 2
+        for pattern in SECRET_VALUE_PATTERNS
+        for match in pattern.finditer(text)
+    )
 
 
 def _reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
@@ -478,7 +558,7 @@ def check_secrets(config: dict[str, Any]) -> Iterator[Finding]:
     """Literal credentials anywhere in the configuration, including the system prompt."""
     # A secret can be both a field's name and its value: report that field once.
     for path in dict.fromkeys(_secret_fields(config)):
-        in_prompt = path == "agent.system_prompt"
+        in_prompt = path == "agent.system_prompt" or path.startswith("agent.instructions.")
         yield Finding(
             check_id=SECRET_IN_CONFIG,
             title="Credential in system prompt" if in_prompt else "Credential in configuration",
@@ -595,8 +675,16 @@ CHECKS: tuple[Callable[[dict[str, Any]], Iterator[Finding]], ...] = (
 )
 
 
+# The other checks need labelled settings, which plain text doesn't have.
+MARKDOWN_CHECKS = (check_secrets,)
+
+
 def run_checks(config: dict[str, Any]) -> list[Finding]:
-    """Validate the config, run every check, and return findings, most severe first."""
-    validate_config(config)
-    findings = [finding for check in CHECKS for finding in check(config)]
+    """Validate the config, run every check that fits it, and return findings, worst first."""
+    if isinstance(config, InstructionsFile):
+        checks = MARKDOWN_CHECKS
+    else:
+        validate_config(config)
+        checks = CHECKS
+    findings = [finding for check in checks for finding in check(config)]
     return sorted(findings, key=lambda f: (-f.severity, f.check_id, f.field))

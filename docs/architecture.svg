@@ -19,7 +19,7 @@
 <rect x="20" y="896" width="44" height="26" rx="4" fill="#fff3bf" stroke="#b45309" stroke-width="2" opacity="1.0"/>
 <rect x="450" y="130" width="230" height="80" rx="12" fill="#d0bfff" stroke="#8b5cf6" stroke-width="2" opacity="1.0"/>
 <text x="105" y="475.5" font-size="18" fill="#1e1e1e" text-anchor="middle">Agent settings</text>
-<text x="105" y="498" font-size="18" fill="#1e1e1e" text-anchor="middle">(JSON file)</text>
+<text x="105" y="498" font-size="18" fill="#1e1e1e" text-anchor="middle">(JSON or .md file)</text>
 <text x="340" y="475.5" font-size="18" fill="#1e1e1e" text-anchor="middle">load_config</text>
 <text x="340" y="498" font-size="18" fill="#1e1e1e" text-anchor="middle">rejects bad files</text>
 <text x="580" y="475.5" font-size="18" fill="#1e1e1e" text-anchor="middle">7 fixed checks</text>

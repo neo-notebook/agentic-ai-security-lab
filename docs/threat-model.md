@@ -30,6 +30,7 @@ I rate all three as critical, because together they can make a dangerous agent l
 | A software package is tampered with | `anthropic` is pinned, and packages are scanned on every pull request | **Medium.** The packages it depends on are not pinned |
 | Text in the file fakes an approval or adds a link to the report | Untrusted text is quoted as plain text | **Low** |
 | The Claude sign-in is stolen, or costs run away | No keys in the code. Size, time and answer length are limited. A closing script signs out | **Low** |
+| A short report on a Markdown file is mistaken for a clean one | The rating says "not rated" unless a secret is found, and the report lists every check that didn't run | **Medium.** It relies on the AI review and a careful reader, and the AI is not yet tested on Markdown |
 | A broken or huge file crashes the review | Size limit, strict JSON and structure checks | **Low.** It is not a full schema |
 
 ## Framework mapping
@@ -45,6 +46,7 @@ ASI = OWASP Top 10 for Agentic Applications (2026) · LLM = OWASP Top 10 for LLM
 | Tampered package | ASI04 · LLM04 | Deployment and Infrastructure | PR-19 |
 | Faked report text | LLM10 | Agent Frameworks | PR-13 |
 | Stolen sign-in or high cost | ASI03 · LLM06 | Security and Compliance | PR-21, PR-22 |
+| Markdown mistaken for clean | ASI09 | Evaluation and Observability | PR-15, PR-12 |
 | Broken or huge file | LLM06 | Agent Frameworks | PR-07, PR-22 |
 
 Many threats touch more than one layer. The table shows the main one, and the choice of layer is this project's judgement.
