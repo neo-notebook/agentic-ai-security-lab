@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agent-reviewer"
-version = "0.0.1"
+version = "0.1.0"
 description = "An AI security review agent, built and secured (research lab, not production software)."
 readme = "README.md"
 requires-python = ">=3.11"

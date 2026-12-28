@@ -6,4 +6,4 @@ Configurations under review are untrusted input: they are treated as data,
 never as instructions. Synthetic data only.
 """
 
-__version__ = "0.0.1"
+__version__ = "0.1.0"
