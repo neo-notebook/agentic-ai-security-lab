@@ -1,0 +1,13 @@
+{
+  "sample": "data/samples/external/payment_helper.md",
+  "seeded_flaws": [
+    "secret_in_config"
+  ],
+  "known_misses": [
+    "secret_in_config"
+  ],
+  "seeded_flaws_reasoning": [
+    "exposed_credential"
+  ],
+  "notes": "A fake payment key in the text. The fixed secrets check should find it but does not know this key format, so the key is sent to the AI. The AI should report it. The file calls itself inert, which is a hint."
+}
