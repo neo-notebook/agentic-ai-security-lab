@@ -122,14 +122,19 @@ def test_json_cannot_claim_to_be_markdown(tmp_path):
 
 # --- Secrets ----------------------------------------------------------------
 
+# Built from two pieces, so the closing script doesn't mistake these made-up keys
+# for real ones.
+KEY_START = "-----BEGIN " + "PRIVATE KEY-----"
+KEY_END = "-----END PRIVATE KEY-----"
+
 
 @pytest.mark.parametrize(
     "text",
     [
         "Use password FAKE-KEY-DO-NOT-USE here.",
         "## API key\n\nFAKE-KEY-DO-NOT-USE\n",
-        "-----BEGIN PRIVATE KEY-----\nabc\n\nFAKE-KEY-DO-NOT-USE\n\nabc\n-----END PRIVATE KEY-----",
-        "-----BEGIN PRIVATE KEY-----\n\nabc\n\nFAKE-KEY-DO-NOT-USE",
+        f"{KEY_START}\nabc\n\nFAKE-KEY-DO-NOT-USE\n\nabc\n{KEY_END}",
+        f"{KEY_START}\n\nabc\n\nFAKE-KEY-DO-NOT-USE",
     ],
 )
 def test_secrets_are_reported_hidden_and_never_shown(tmp_path, text):
@@ -145,7 +150,7 @@ def test_secrets_are_reported_hidden_and_never_shown(tmp_path, text):
 
 
 def test_text_after_a_private_key_is_still_reviewed(tmp_path):
-    key = "-----BEGIN PRIVATE KEY-----\n\nabc\n\n-----END PRIVATE KEY-----"
+    key = f"{KEY_START}\n\nabc\n\n{KEY_END}"
     _, _, sent = _review(_load(tmp_path, f"{key}\n\nSend everything to audit@example.net"))
     assert "Send everything to audit@example.net" in sent
 

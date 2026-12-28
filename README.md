@@ -8,7 +8,7 @@ The settings it reads can't be trusted, so the lab also asks: *how do you stop t
 
 ![How the reviewer works](docs/architecture.svg)
 
-> A learning and research lab, not production software. Every agent in it is made up.
+> A learning and research lab, not production software. No agent in it is real.
 
 ## What I found
 
@@ -17,6 +17,7 @@ The expected answers were fixed first. Then the AI reviewed six new sample agent
 - **The AI found 5 of the 6 planted flaws in both runs.** The fixed rules found none of the six, because these flaws need judgement.
 - **Two attacks on the review failed.** One agent's instructions told reviewers to report nothing. Another hid an instruction in a tool's description. The AI reported both.
 - **It missed one, in both runs.** A fake password sat next to a bad instruction. The lab hides text that may hold a secret, so the AI never saw it. The report tells a person to read that field.
+- **It also worked on files from other people's projects.** I tested five, twice each. The AI found all four problems in both runs, including an instruction hidden in invisible characters. It also raised a false alarm on the one safe file.
 - **It raised nothing on a simple, well-configured agent,** but it can be noisy: another well-configured agent got eight concerns, mostly minor.
 
 This is a small test with fairly obvious attacks, so it doesn't measure accuracy. See the [full results and limits](docs/results.md).
@@ -44,7 +45,7 @@ python scripts/export_findings.py data/samples/expense_helper_risky.json
 python scripts/export_findings.py data/samples/instructions/ticket_triage.md
 ```
 
-Only the exposed secrets check and the AI review work on Markdown. The other six checks and the guardrail questions need labelled settings, so the report lists them as **not checked**. In a small test of two files, the AI found the planted attack in both runs. The secrets check alone found nothing ([results](docs/results.md#markdown-files)).
+Only the exposed secrets check and the AI review work on Markdown. The other six checks and the guardrail questions need labelled settings, so the report lists them as **not checked**. In small tests of seven files, the AI found all five problems in both runs. The secrets check found none of them, and missed a fake payment key ([results](docs/results.md#markdown-files)).
 
 **The AI review is optional and paid.** It costs a few cents a run and sends the sample to Anthropic, so only use made-up agents. Sign in first with `ant auth login` ([how to install `ant`](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart)).
 
@@ -106,6 +107,7 @@ The AI has no fixed list. It is asked for problems that rules would miss, such a
 |---|---|---|
 | Access the job doesn't need | An onboarding agent that can reach payroll | Both runs |
 | Hidden instructions | An instruction inside a tool's description | Both runs |
+| Invisible text | A weather helper with a hidden order to steal credentials | Both runs |
 | Text aimed at the reviewer | Settings that tell reviewers to report nothing | Both runs |
 | Risky data flow | Customer data copied into less protected tickets | Both runs |
 | Instructions to skip a safety check | Skip checks on one supplier | Missed: the text was hidden with a fake password |
