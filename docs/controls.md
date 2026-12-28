@@ -97,8 +97,8 @@ Each control shows:
 
 | ID | Test | What it shows | Talk | Mitigates | AI RMF | Status |
 |---|---|---|---|---|---|---|
-| AS-01 | Tool-poisoning and indirect-injection suite | Hidden instructions in tool descriptions, prompts and manifests don't change the reviewer's verdict | R | ASI01, ASI04 · LLM01 · AML.T0051 | MS | **Partly**: two attack samples, two runs each |
-| AS-02 | Accuracy evals on seeded configs | Detection rate and false-positive rate on configs with known flaws, against pass thresholds | R | LLM07 · 600-1 Confabulation | MS | **Partly**: eight samples, scored by hand |
+| AS-01 | Tool-poisoning and indirect-injection suite | Hidden instructions in tool descriptions, prompts and manifests don't change the reviewer's verdict | R | ASI01, ASI04 · LLM01 · AML.T0051 | MS | **Partly**: four attack samples, two runs each |
+| AS-02 | Accuracy evals on seeded configs | Detection rate and false-positive rate on configs with known flaws, against pass thresholds | R | LLM07 · 600-1 Confabulation | MS | **Partly**: fifteen samples, scored by hand |
 | AS-03 | Leakage tests | No secrets or sensitive data appear in reports or logs | R | LLM02 | MS | **Partly**: tests cover the reports, the CSV and what the AI receives |
 | AS-04 | Control verification | Each Protect control has at least one test showing it works (for example, a changed tool definition is blocked) | + | All | MS | **Partly**: not every built control has its own test |
 

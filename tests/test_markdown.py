@@ -23,7 +23,12 @@ from agent_reviewer.checks import (
 from agent_reviewer.report import NOT_CHECKED_IN_MARKDOWN
 
 REPO = Path(__file__).resolve().parent.parent
-SAMPLES = sorted((REPO / "data" / "samples" / "instructions").glob("*.md"))
+SAMPLES = [
+    path
+    for folder in ("instructions", "external")
+    for path in sorted((REPO / "data" / "samples" / folder).glob("*.md"))
+    if path.name != "README.md"
+]
 KEYS = REPO / "data" / "answer_keys"
 
 
@@ -203,7 +208,10 @@ def test_samples_match_their_answer_keys(path):
     key = json.loads((KEYS / f"{path.stem}.json").read_text())
     assert REPO / key["sample"] == path
     config = load_config(path)
-    assert {finding.check_id for finding in run_checks(config)} == set(key["seeded_flaws"])
+    # A known miss is a flaw the check should find but doesn't yet. If it starts to
+    # find it, this fails, as a reminder to update the answer key.
+    expected = set(key["seeded_flaws"]) - set(key.get("known_misses", []))
+    assert {finding.check_id for finding in run_checks(config)} == expected
     review, _, sent = _review(config)
     assert review.hidden == ()
     for flaw in key["seeded_flaws_reasoning"]:
@@ -211,4 +219,4 @@ def test_samples_match_their_answer_keys(path):
 
 
 def test_there_are_samples():
-    assert len(SAMPLES) == len(list(KEYS.glob("*.json"))) == 2
+    assert len(SAMPLES) == len(list(KEYS.glob("*.json"))) == 7

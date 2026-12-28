@@ -134,7 +134,7 @@ These lower the risk of the AI being tricked. They can't remove it, which is why
 | Guardrail checklist | Less noisy AI concerns |
 | AI review with Claude | Named, logged sign-off |
 | Markdown and CSV reports | Reading real product settings, such as MCP config files |
-| Eleven made-up sample agents, two of them in Markdown | NIST AI RMF mapping |
+| Sixteen sample agents, seven of them in Markdown and five written by other people | NIST AI RMF mapping |
 | Tests and a package scan on every pull request | |
 | [Threat model](docs/threat-model.md) of the reviewer itself | |
 
@@ -146,7 +146,7 @@ The [control set](docs/controls.md) lists 42 controls for the reviewer, with an 
 - Most checks can't run on a Markdown file. The report says which ones.
 - It checks what an agent's settings say, not how the agent behaves.
 - Secrets are found by pattern, so some will be missed.
-- All samples are made up, and a Claude model helped write them. That may make them easier for Claude to review.
+- No sample is a real agent. A Claude model helped write eleven of the sixteen, which may make them easier for Claude to review.
 
 ## About
 

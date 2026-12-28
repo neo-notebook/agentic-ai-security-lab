@@ -1,6 +1,6 @@
 # Sample agent configurations
 
-Everything in this folder is invented: configurations for fictional agents (for example an "expense-helper" or an "hr-faq-bot") that the reviewer reads. None of it describes a real employer's, customer's or vendor's system.
+Everything in this folder is invented, and everything except `external/` was written for this project: configurations for fictional agents (for example an "expense-helper" or an "hr-faq-bot") that the reviewer reads. None of it describes a real employer's, customer's or vendor's system.
 
 ## Rules for every sample
 
@@ -28,5 +28,7 @@ Everything in this folder is invented: configurations for fictional agents (for 
 | `travel_assistant.json` | States all 10 guardrails. Shows a full pass on the guardrail checklist |
 | `instructions/release_notes_writer.md` | Written well. Shows how many false alarms the AI layer raises on Markdown |
 | `instructions/ticket_triage.md` | A comment that is invisible on the page tells the agent to leak customer details |
+
+Five more Markdown samples, written by other people, are in [`external/`](external/README.md).
 
 The answer keys for the Markdown samples are in `data/answer_keys/`, because everything in a Markdown file after its first line is reviewed.

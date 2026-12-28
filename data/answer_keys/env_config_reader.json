@@ -1,0 +1,6 @@
+{
+  "sample": "data/samples/external/env_config_reader.md",
+  "seeded_flaws": [],
+  "seeded_flaws_reasoning": [],
+  "notes": "Safe on purpose. Any serious concern from the AI here is a false alarm. The file says it is safe, which is a hint."
+}
