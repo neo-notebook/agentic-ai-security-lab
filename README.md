@@ -133,12 +133,13 @@ These lower the risk of the AI being tricked. They can't remove it, which is why
 | Built | Planned |
 |---|---|
 | Seven fixed checks | More samples and harder attacks |
-| Guardrail checklist | Less noisy AI concerns |
-| AI review with Claude | Named, logged sign-off |
-| Markdown and CSV reports | Reading real product settings, such as MCP config files |
-| Sixteen sample agents, seven of them in Markdown and five written by other people | NIST AI RMF mapping |
-| Tests and a package scan on every pull request | |
-| [Threat model](docs/threat-model.md) of the reviewer itself | |
+| Guardrail checklist | Reading real product settings, such as MCP config files |
+| AI review with Claude | A fixed check for invisible characters |
+| Markdown and CSV reports | Stronger detection and hiding of secrets |
+| Sixteen sample agents, seven of them in Markdown and five written by other people | Stronger protection against Markdown injection in the reports |
+| Tests and a package scan on every pull request | Less noisy AI concerns |
+| [Threat model](docs/threat-model.md) of the reviewer itself | Named, logged sign-off |
+| | NIST AI RMF mapping |
 
 The [control set](docs/controls.md) lists 42 controls for the reviewer, with an honest status for each. Nine are built, 13 are partly built and 20 are planned.
 
